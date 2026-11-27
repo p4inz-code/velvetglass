@@ -117,6 +117,16 @@ def package_zips():
         print(f"[PACK] Built {out}")
 
 
+def check_license_and_notice():
+    with open(os.path.join(ROOT, "LICENSE"), "r", encoding="utf-8") as f:
+        lic = f.read()
+    assert lic.lstrip().startswith("GNU GENERAL PUBLIC LICENSE"), "LICENSE must start verbatim with GNU GENERAL PUBLIC LICENSE for SPDX GPL-3.0 detection"
+    with open(os.path.join(ROOT, "NOTICE"), "r", encoding="utf-8") as f:
+        notice = f.read()
+    assert "P4inz Interactive Labs" in notice and "p4inz-code" in notice, "NOTICE missing author copyright"
+    print("[PASS] Verbatim GPL-3.0 LICENSE & author NOTICE verified.")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--package", action="store_true", help="Build release zip archives in dist/")
@@ -126,6 +136,7 @@ def main():
     check_js_syntax()
     check_security_hygiene()
     check_dom_ids()
+    check_license_and_notice()
     if args.package:
         package_zips()
 
