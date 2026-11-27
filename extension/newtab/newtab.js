@@ -23,10 +23,10 @@ const DENSITY_MAP = {
 };
 
 const PRESETS = {
-  obsidian: { appearance: "dark", hue: 220, blur: 20, opacity: 0.72, rim: 14, radius: 16 },
-  porcelain: { appearance: "light", hue: 220, blur: 20, opacity: 0.82, rim: 90, radius: 16 },
-  slate: { appearance: "dark", hue: 215, blur: 24, opacity: 0.65, rim: 20, radius: 12 },
-  violet: { appearance: "dark", hue: 272, blur: 22, opacity: 0.55, rim: 28, radius: 20 }
+  obsidian: { appearance: "dark", hue: 220, tint: 10, blur: 20, opacity: 0.72, rim: 14, radius: 16 },
+  porcelain: { appearance: "light", hue: 220, tint: 8, blur: 20, opacity: 0.82, rim: 90, radius: 16 },
+  slate: { appearance: "dark", hue: 214, tint: 28, blur: 24, opacity: 0.64, rim: 22, radius: 12 },
+  violet: { appearance: "dark", hue: 272, tint: 46, blur: 24, opacity: 0.52, rim: 28, radius: 20 }
 };
 
 let state = null;
@@ -158,6 +158,7 @@ function applyGlassVars(glass, nt) {
 
   const root = document.documentElement.style;
   root.setProperty("--vg-hue", String(glass?.hue ?? 220));
+  root.setProperty("--vg-tint", `${glass?.tint ?? 10}%`);
   root.setProperty("--vg-blur", `${glass?.blur ?? 20}px`);
   root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.72));
   root.setProperty("--vg-rim", String((glass?.rim ?? 14) / 100));
@@ -649,7 +650,9 @@ bindSlider("ctrl-blur", "glass", "blur");
 bindSlider("ctrl-opacity", "glass", "opacity", 100);
 bindSlider("ctrl-rim", "glass", "rim");
 bindSlider("ctrl-radius", "glass", "radius");
-bindSlider("ctrl-hue", "glass", "hue");
+const hueEl = document.getElementById("ctrl-hue");
+hueEl.addEventListener("vg:input", (e) => patchStorage("glass", { hue: e.detail.value, tint: Math.max(36, state?.glass?.tint ?? 10) }));
+hueEl.addEventListener("vg:change", (e) => patchStorage("glass", { hue: e.detail.value, tint: Math.max(36, state?.glass?.tint ?? 10) }));
 bindSlider("ctrl-dim", "glass", "wallpaperDim");
 bindSlider("ctrl-wblur", "glass", "wallpaperBlur");
 bindSlider("ctrl-csize", "newtab", "clockSize");
