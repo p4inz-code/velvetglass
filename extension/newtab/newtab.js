@@ -2,7 +2,9 @@ const SEARCH_URLS = {
   google: "https://www.google.com/search?q=",
   youtube: "https://www.youtube.com/results?search_query=",
   twitch: "https://www.twitch.tv/search?term=",
-  duckduckgo: "https://duckduckgo.com/?q="
+  duckduckgo: "https://duckduckgo.com/?q=",
+  github: "https://github.com/search?q=",
+  perplexity: "https://www.perplexity.ai/search?q="
 };
 
 const FONT_MAP = {
@@ -84,7 +86,7 @@ function updateClock() {
   });
 }
 
-let canvasRaf = null, canvasMode = "none", canvasHue = 220, particles = [];
+let canvasRaf = null, canvasMode = "none", canvasHue = 220, particles = [], frameT = 0;
 function syncCanvasFx(mode, hue) {
   canvasHue = hue;
   const canvas = document.getElementById("bg-canvas");
@@ -110,14 +112,37 @@ function syncCanvasFx(mode, hue) {
   }));
   const tick = () => {
     if (canvasMode === "none") return;
+    frameT += 0.015;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const p of particles) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
-      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
-      ctx.fillStyle = `hsla(${canvasHue}, 45%, 72%, ${p.a})`;
-      if (canvasMode === "rain") ctx.fillRect(p.x, p.y, 1.2, 12);
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+    if (canvasMode === "grid") {
+      const step = 44;
+      for (let gx = 0; gx < canvas.width; gx += step) {
+        for (let gy = 0; gy < canvas.height; gy += step) {
+          const pulse = 0.08 + 0.08 * Math.sin(frameT + (gx + gy) * 0.008);
+          ctx.fillStyle = `hsla(${canvasHue}, 40%, 70%, ${pulse})`;
+          ctx.fillRect(gx, gy, 1.5, 1.5);
+        }
+      }
+    } else if (canvasMode === "aurora") {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `hsla(${canvasHue + i * 18}, 60%, 65%, 0.14)`;
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= canvas.width; x += 24) {
+          const y = canvas.height * (0.35 + i * 0.14) + Math.sin(x * 0.004 + frameT + i) * 45;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    } else {
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+        if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+        ctx.fillStyle = `hsla(${canvasHue}, 45%, 72%, ${p.a})`;
+        if (canvasMode === "rain") ctx.fillRect(p.x, p.y, 1.2, 12);
+        else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      }
     }
     canvasRaf = requestAnimationFrame(tick);
   };
@@ -126,8 +151,11 @@ function syncCanvasFx(mode, hue) {
 }
 
 function applyGlassVars(glass, nt) {
-  const appearance = glass?.appearance === "light" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", appearance);
+  document.documentElement.setAttribute("data-theme", glass?.appearance === "light" ? "light" : "dark");
+  document.documentElement.setAttribute("data-slider", glass?.sliderStyle || "minimal");
+  document.documentElement.setAttribute("data-scrollbar", glass?.scrollbarStyle || "minimal");
+  document.documentElement.setAttribute("data-anim", glass?.cardAnim || "fade");
+
   const root = document.documentElement.style;
   root.setProperty("--vg-hue", String(glass?.hue ?? 220));
   root.setProperty("--vg-blur", `${glass?.blur ?? 20}px`);
@@ -256,6 +284,8 @@ function renderAll() {
   const mods = state.modules || {};
   const priv = state.privacy || {};
   const fx = state.fx || {};
+  const kb = state.keybinds || {};
+  const ab = state.about || {};
   const zen = Boolean(nt.zenMode);
 
   applyGlassVars(glass, nt);
@@ -266,10 +296,16 @@ function renderAll() {
   else greetEl.classList.add("hidden");
   document.getElementById("search-input").placeholder = nt.searchPlaceholder || "Search or enter URL";
 
-  document.getElementById("theme-toggle-btn").textContent = glass.appearance === "light" ? "Dark" : "Light";
-  document.getElementById("zen-btn").textContent = zen ? "Exit Zen" : "Zen";
+  const sb = document.getElementById("search-form");
+  sb.classList.remove("w-compact", "w-wide", "s-rounded", "s-underline", "s-box");
+  if (nt.searchWidth === "compact") sb.classList.add("w-compact");
+  if (nt.searchWidth === "wide") sb.classList.add("w-wide");
+  if (nt.searchStyle && nt.searchStyle !== "pill") sb.classList.add(`s-${nt.searchStyle}`);
+
+  document.getElementById("theme-toggle-label").textContent = glass.appearance === "light" ? "Dark" : "Light";
+  document.getElementById("zen-label").textContent = zen ? "Exit Zen" : "Zen Mode";
   document.querySelector(".hero").classList.toggle("hidden", nt.showClock === false);
-  document.getElementById("search-form").classList.toggle("hidden", nt.showSearch === false);
+  sb.classList.toggle("hidden", nt.showSearch === false);
   document.getElementById("dock-section").classList.toggle("hidden", zen || nt.showDock === false);
   widgetsGrid.classList.toggle("hidden", zen);
   widgetsGrid.classList.toggle("cols-2", nt.gridCols === "2");
@@ -284,29 +320,43 @@ function renderAll() {
   (nt.widgetOrder || []).forEach((key) => { const c = widgetsGrid.querySelector(`[data-widget="${key}"]`); if (c) widgetsGrid.appendChild(c); });
   renderDock(nt.shortcuts);
 
-  const shieldPill = document.getElementById("shield-pill");
-  shieldPill.classList.toggle("safe-on", Boolean(priv.streamSafeMode));
-  shieldPill.textContent = priv.streamSafeMode ? "Stream-Safe: ON" : "Stream-Safe: OFF";
+  const railStream = document.getElementById("rail-stream-btn");
+  railStream.classList.toggle("safe-on", Boolean(priv.streamSafeMode));
+  document.getElementById("shield-pill").textContent = priv.streamSafeMode ? "Stream-Safe: ON" : "Stream-Safe";
 
   const panicBtn = document.getElementById("nt-panic-btn");
   panicBtn.classList.toggle("panic-on", Boolean(state.panicMode));
-  panicBtn.textContent = state.panicMode ? "Panic Active" : "Panic Veil";
+  document.getElementById("panic-label").textContent = state.panicMode ? "Panic Active" : "Panic Veil";
 
   const upd = state.updater || {};
   const updPill = document.getElementById("nt-update-pill");
-  if (upd.releaseUrl && upd.latestVersion) { updPill.classList.remove("hidden"); updPill.href = upd.releaseUrl; updPill.textContent = `Update v${upd.latestVersion}`; }
+  if (upd.releaseUrl && upd.latestVersion) { updPill.classList.remove("hidden"); updPill.href = upd.releaseUrl; document.getElementById("update-label").textContent = `Update v${upd.latestVersion}`; }
   else updPill.classList.add("hidden");
+
+  // About links
+  document.getElementById("link-github").href = ab.github || "https://github.com/p4inz-code";
+  document.getElementById("link-repo").href = ab.repo || "https://github.com/p4inz-code/velvetglass";
+  document.getElementById("link-linkedin").href = ab.linkedin || "https://linkedin.com/in/p4inz-code";
+  document.getElementById("link-docs").href = ab.website || "https://github.com/p4inz-code/velvetglass#readme";
 
   VGControls.setSelect(document.getElementById("search-engine"), nt.searchEngine || "google");
   VGControls.setSelect(document.getElementById("ctrl-appearance"), glass.appearance || "dark");
+  VGControls.setSelect(document.getElementById("ctrl-slider-style"), glass.sliderStyle || "minimal");
+  VGControls.setSelect(document.getElementById("ctrl-scrollbar-style"), glass.scrollbarStyle || "minimal");
+  VGControls.setSelect(document.getElementById("ctrl-search-style"), nt.searchStyle || "pill");
+  VGControls.setSelect(document.getElementById("ctrl-search-width"), nt.searchWidth || "standard");
   VGControls.setSelect(document.getElementById("ctrl-font"), glass.font || "system");
   VGControls.setSelect(document.getElementById("ctrl-weight"), String(glass.fontWeight || "500"));
   VGControls.setSelect(document.getElementById("ctrl-tracking"), glass.letterSpacing || "normal");
   VGControls.setSelect(document.getElementById("ctrl-grid-cols"), nt.gridCols || "auto");
   VGControls.setSelect(document.getElementById("ctrl-density"), nt.cardDensity || "standard");
+  VGControls.setSelect(document.getElementById("ctrl-card-anim"), glass.cardAnim || "fade");
   VGControls.setSelect(document.getElementById("ctrl-vspeed"), String(glass.videoSpeed || 1));
   VGControls.setSelect(document.getElementById("ctrl-canvas"), glass.canvasPreset || "none");
   VGControls.setSelect(document.getElementById("ctrl-clickfx"), fx.clickFx || "ripple");
+  VGControls.setSelect(document.getElementById("kb-panic"), kb.panicKey || "Escape");
+  VGControls.setSelect(document.getElementById("kb-stream"), kb.streamKey || "Insert");
+  VGControls.setSelect(document.getElementById("kb-settings"), kb.settingsKey || "F2");
 
   const t = state.widgets?.timer || { elapsedSec: 0, running: false };
   document.getElementById("nt-timer-val").textContent = formatTimer(t.elapsedSec || 0);
@@ -351,6 +401,7 @@ function renderAll() {
   if (document.activeElement !== document.getElementById("ctrl-greeting")) document.getElementById("ctrl-greeting").value = nt.greeting || "";
   if (document.activeElement !== document.getElementById("ctrl-search-ph")) document.getElementById("ctrl-search-ph").value = nt.searchPlaceholder || "";
   if (document.activeElement !== document.getElementById("ctrl-panic-title")) document.getElementById("ctrl-panic-title").value = priv.panicTitle || "";
+  if (document.activeElement !== document.getElementById("ctrl-linkedin")) document.getElementById("ctrl-linkedin").value = ab.linkedin || "";
 
   VGControls.setSwitch(document.getElementById("ctrl-cursorglow"), fx.cursorGlow);
   VGControls.setSwitch(document.getElementById("ctrl-soundfx"), fx.soundFx);
@@ -376,13 +427,61 @@ async function patchStorage(section, patch) {
   await chrome.storage.local.set({ [section]: { ...(cur[section] || {}), ...patch } });
 }
 
+async function runHealthCheck() {
+  const el = document.getElementById("health-status");
+  el.textContent = "Checking...";
+  const res = await chrome.runtime.sendMessage({ type: "GET_HEALTH" }).catch(() => null);
+  if (res?.ok) {
+    el.textContent = `Healthy · v${res.version} · ${res.storageKeys} keys · Alarm ${res.alarmActive ? "ON" : "OFF"} · ${res.checkedAt}`;
+  } else {
+    el.textContent = "Service worker unreachable";
+  }
+}
+
 VGControls.initAll(document);
 
-document.getElementById("theme-toggle-btn").addEventListener("click", () => {
-  patchStorage("glass", { appearance: state?.glass?.appearance === "light" ? "dark" : "light" });
-});
+document.getElementById("theme-toggle-btn").addEventListener("click", () => patchStorage("glass", { appearance: state?.glass?.appearance === "light" ? "dark" : "light" }));
 document.getElementById("nt-panic-btn").addEventListener("click", () => chrome.storage.local.set({ panicMode: !state?.panicMode }));
+document.getElementById("rail-stream-btn").addEventListener("click", () => patchStorage("privacy", { streamSafeMode: !state?.privacy?.streamSafeMode }));
 document.getElementById("zen-btn").addEventListener("click", () => patchStorage("newtab", { zenMode: !state?.newtab?.zenMode }));
+
+document.getElementById("open-about").addEventListener("click", () => {
+  document.getElementById("about-modal").classList.remove("hidden");
+  runHealthCheck();
+});
+document.getElementById("close-about").addEventListener("click", () => document.getElementById("about-modal").classList.add("hidden"));
+document.getElementById("check-health-btn").addEventListener("click", runHealthCheck);
+
+// Configurable In-Page Keybinds (Escape -> Panic, Insert -> Stream-Safe, F2 -> Studio)
+window.addEventListener("keydown", (e) => {
+  const tag = document.activeElement?.tagName;
+  const typing = tag === "INPUT" || tag === "TEXTAREA";
+  const kb = state?.keybinds || { panicKey: "Escape", streamKey: "Insert", settingsKey: "F2" };
+
+  if (e.key === "Escape") {
+    const drawer = document.getElementById("customizer-drawer");
+    const about = document.getElementById("about-modal");
+    const sc = document.getElementById("shortcut-modal");
+    const cc = document.getElementById("add-card-modal");
+    if (drawer.classList.contains("open")) { drawer.classList.remove("open"); return; }
+    if (!about.classList.contains("hidden")) { about.classList.add("hidden"); return; }
+    if (!sc.classList.contains("hidden")) { sc.classList.add("hidden"); return; }
+    if (!cc.classList.contains("hidden")) { cc.classList.add("hidden"); return; }
+  }
+
+  if (typing && e.key !== "Escape") return;
+
+  if (e.key === kb.panicKey || e.code === kb.panicKey) {
+    e.preventDefault();
+    chrome.storage.local.set({ panicMode: !state?.panicMode });
+  } else if (e.key === kb.streamKey || e.code === kb.streamKey) {
+    e.preventDefault();
+    patchStorage("privacy", { streamSafeMode: !state?.privacy?.streamSafeMode });
+  } else if (e.key === kb.settingsKey || e.code === kb.settingsKey) {
+    e.preventDefault();
+    document.getElementById("customizer-drawer").classList.toggle("open");
+  }
+});
 
 document.getElementById("search-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -476,14 +575,22 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
 });
 
 document.getElementById("ctrl-appearance").addEventListener("vg:change", (e) => patchStorage("glass", { appearance: e.detail.value }));
+document.getElementById("ctrl-slider-style").addEventListener("vg:change", (e) => patchStorage("glass", { sliderStyle: e.detail.value }));
+document.getElementById("ctrl-scrollbar-style").addEventListener("vg:change", (e) => patchStorage("glass", { scrollbarStyle: e.detail.value }));
+document.getElementById("ctrl-search-style").addEventListener("vg:change", (e) => patchStorage("newtab", { searchStyle: e.detail.value }));
+document.getElementById("ctrl-search-width").addEventListener("vg:change", (e) => patchStorage("newtab", { searchWidth: e.detail.value }));
 document.getElementById("ctrl-font").addEventListener("vg:change", (e) => patchStorage("glass", { font: e.detail.value }));
 document.getElementById("ctrl-weight").addEventListener("vg:change", (e) => patchStorage("glass", { fontWeight: e.detail.value }));
 document.getElementById("ctrl-tracking").addEventListener("vg:change", (e) => patchStorage("glass", { letterSpacing: e.detail.value }));
 document.getElementById("ctrl-grid-cols").addEventListener("vg:change", (e) => patchStorage("newtab", { gridCols: e.detail.value }));
 document.getElementById("ctrl-density").addEventListener("vg:change", (e) => patchStorage("newtab", { cardDensity: e.detail.value }));
+document.getElementById("ctrl-card-anim").addEventListener("vg:change", (e) => patchStorage("glass", { cardAnim: e.detail.value }));
 document.getElementById("ctrl-vspeed").addEventListener("vg:change", (e) => patchStorage("glass", { videoSpeed: Number(e.detail.value) }));
 document.getElementById("ctrl-canvas").addEventListener("vg:change", (e) => patchStorage("glass", { canvasPreset: e.detail.value }));
 document.getElementById("ctrl-clickfx").addEventListener("vg:change", (e) => patchStorage("fx", { clickFx: e.detail.value }));
+document.getElementById("kb-panic").addEventListener("vg:change", (e) => patchStorage("keybinds", { panicKey: e.detail.value }));
+document.getElementById("kb-stream").addEventListener("vg:change", (e) => patchStorage("keybinds", { streamKey: e.detail.value }));
+document.getElementById("kb-settings").addEventListener("vg:change", (e) => patchStorage("keybinds", { settingsKey: e.detail.value }));
 
 const bindSlider = (id, section, key, scale = 1) => {
   const el = document.getElementById(id);
@@ -504,6 +611,7 @@ document.getElementById("ctrl-video").addEventListener("change", (e) => patchSto
 document.getElementById("ctrl-greeting").addEventListener("change", (e) => patchStorage("newtab", { greeting: e.target.value }));
 document.getElementById("ctrl-search-ph").addEventListener("change", (e) => patchStorage("newtab", { searchPlaceholder: e.target.value }));
 document.getElementById("ctrl-panic-title").addEventListener("change", (e) => patchStorage("privacy", { panicTitle: e.target.value }));
+document.getElementById("ctrl-linkedin").addEventListener("change", (e) => patchStorage("about", { linkedin: e.target.value }));
 
 document.getElementById("ctrl-cursorglow").addEventListener("vg:change", (e) => patchStorage("fx", { cursorGlow: e.detail.checked }));
 document.getElementById("ctrl-soundfx").addEventListener("vg:change", (e) => patchStorage("fx", { soundFx: e.detail.checked }));
@@ -564,7 +672,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.1.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.2.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");

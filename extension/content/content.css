@@ -453,3 +453,16 @@ html.vg-yt-min-header #masthead-container {
   backdrop-filter: blur(18px) saturate(160%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
+
+.vg-click-crosshair {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  pointer-events: none;
+  z-index: 2147483646;
+  border: 1px solid var(--vg-accent);
+  border-radius: 4px;
+  animation: vgRipple 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

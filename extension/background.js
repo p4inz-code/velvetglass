@@ -23,6 +23,9 @@ const DEFAULT_STATE = {
     smoothAnimations: true,
     globalReskin: false,
     hideClutter: true,
+    sliderStyle: "minimal",
+    scrollbarStyle: "minimal",
+    cardAnim: "fade",
     youtube: {
       hideShorts: false,
       hideHomeFeed: false,
@@ -62,7 +65,19 @@ const DEFAULT_STATE = {
     customKeywords: [],
     autoPanicDomains: ["mail.google.com", "accounts.google.com"],
     panicTitle: "Screen Protected",
-    panicSubtitle: "Sensitive content & widgets are veiled. Press Alt+Shift+P or click below to resume."
+    panicSubtitle: "Sensitive content & widgets are veiled. Press Escape or click below to resume."
+  },
+  keybinds: {
+    panicKey: "Escape",
+    streamKey: "Insert",
+    settingsKey: "F2"
+  },
+  about: {
+    author: "P4inz Interactive Labs",
+    github: "https://github.com/p4inz-code",
+    repo: "https://github.com/p4inz-code/velvetglass",
+    linkedin: "https://linkedin.com/in/p4inz-code",
+    website: "https://github.com/p4inz-code/velvetglass#readme"
   },
   updater: {
     enabled: false,
@@ -80,6 +95,8 @@ const DEFAULT_STATE = {
     zenMode: false,
     searchEngine: "google",
     searchPlaceholder: "Search or enter URL",
+    searchStyle: "pill",
+    searchWidth: "standard",
     gridCols: "auto",
     cardDensity: "standard",
     showClock: true,
@@ -214,6 +231,22 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === "OPEN_NEWTAB") {
     chrome.tabs.create({ url: "chrome://newtab" }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (msg?.type === "GET_HEALTH") {
+    Promise.all([
+      chrome.storage.local.get(null),
+      chrome.alarms.get("velvetglass-update-check")
+    ]).then(([st, alarm]) => {
+      sendResponse({
+        ok: true,
+        version: chrome.runtime.getManifest().version,
+        storageKeys: Object.keys(st || {}).length,
+        alarmActive: Boolean(alarm),
+        updaterStatus: st?.updater?.status || "Disabled",
+        checkedAt: new Date().toLocaleTimeString()
+      });
+    });
     return true;
   }
 });

@@ -98,9 +98,16 @@ def check_dom_ids():
 
 
 def package_zips():
+    with open(os.path.join(EXT_DIR, "manifest.json"), "r", encoding="utf-8") as f:
+        ver = json.load(f)["version"]
     dist = os.path.join(ROOT, "dist")
     os.makedirs(dist, exist_ok=True)
-    for name, src in [("velvetglass-extension.zip", EXT_DIR), ("velvetglass-theme.zip", THEME_DIR)]:
+    targets = [
+        (f"velvetglass-v{ver}-chromium.zip", EXT_DIR),
+        (f"velvetglass-v{ver}-firefox-mv3.zip", EXT_DIR),
+        (f"velvetglass-v{ver}-chrome-theme.zip", THEME_DIR),
+    ]
+    for name, src in targets:
         out = os.path.join(dist, name)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
             for r, _, fns in os.walk(src):

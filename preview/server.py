@@ -75,6 +75,9 @@ CHROME_SHIM = """<script>
         if (msg?.type === "GET_TABS") {
           return { tabs: [{ id: 1, title: "VelvetGlass New Tab", url: "chrome://newtab", active: true }] };
         }
+        if (msg?.type === "GET_HEALTH") {
+          return { ok: true, version: "1.2.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
+        }
         return { ok: true };
       },
       onMessage: { addListener: () => {} },

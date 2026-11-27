@@ -13,41 +13,73 @@
     <canvas id="bg-canvas" class="bg-canvas hidden"></canvas>
   </div>
 
-  <!-- Top Bar -->
-  <header class="topbar vg-anim-in">
-    <div class="status-group">
-      <div class="brand-chip vg-liquid-pill">
+  <!-- Hover-Reveal Sliding Sidebar (Zero Topbar Clutter) -->
+  <div id="edge-zone" class="edge-zone">
+    <div class="edge-indicator"></div>
+    <nav class="vg-liquid-card edge-sidebar" aria-label="Workspace Controls">
+      <div class="rail-brand">
         <img src="../icons/logo.svg" alt="VelvetGlass" class="brand-logo" />
         <span>VelvetGlass</span>
       </div>
-      <span class="vg-liquid-pill status-pill" id="shield-pill">Stream-Safe: OFF</span>
-      <button class="vg-liquid-pill action-pill" id="nt-panic-btn" type="button">Panic Veil</button>
-      <a class="vg-liquid-pill update-pill hidden" id="nt-update-pill" href="#" target="_blank" rel="noopener noreferrer">Update Available</a>
-    </div>
-    <div class="status-group">
-      <button class="vg-liquid-pill icon-btn" id="theme-toggle-btn" type="button" title="Switch Dark / Light Mode">Light</button>
-      <button class="vg-liquid-pill icon-btn" id="open-add-card" type="button" title="Add Custom Card">+ Card</button>
-      <button class="vg-liquid-pill icon-btn" id="zen-btn" type="button" title="Toggle Zen Mode">Zen</button>
-      <button class="vg-liquid-pill icon-btn" id="open-customizer" type="button" title="Open Studio">Studio</button>
-    </div>
-  </header>
+
+      <button class="rail-btn" id="open-customizer" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Studio</span>
+      </button>
+
+      <button class="rail-btn" id="theme-toggle-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="theme-toggle-label">Light</span>
+      </button>
+
+      <button class="rail-btn" id="open-add-card" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add Card</span>
+      </button>
+
+      <button class="rail-btn" id="zen-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+        <span id="zen-label">Zen Mode</span>
+      </button>
+
+      <button class="rail-btn" id="rail-stream-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <span id="shield-pill">Stream-Safe</span>
+      </button>
+
+      <button class="rail-btn danger" id="nt-panic-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M1 1l22 22"/></svg>
+        <span id="panic-label">Panic Veil</span>
+      </button>
+
+      <a class="rail-btn hidden" id="nt-update-pill" href="#" target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span id="update-label">Update</span>
+      </a>
+
+      <button class="rail-btn" id="open-about" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>About</span>
+      </button>
+    </nav>
+  </div>
 
   <!-- Main Centerpiece -->
   <main class="stage">
-    <section class="hero vg-anim-in" style="animation-delay: 40ms">
+    <section class="hero vg-anim-in">
       <div class="greeting hidden" id="greeting-line"></div>
       <div class="clock" id="clock">00:00</div>
       <div class="date-line" id="date-line">Loading...</div>
     </section>
 
-    <form class="vg-liquid-card search-bar vg-anim-in" id="search-form" style="animation-delay: 80ms">
-      <div id="search-engine" class="vg-select engine-select" data-value="google" data-options='[{"value":"google","label":"Google"},{"value":"youtube","label":"YouTube"},{"value":"twitch","label":"Twitch"},{"value":"duckduckgo","label":"DuckDuckGo"}]'></div>
+    <form class="vg-liquid-card search-bar vg-anim-in" id="search-form" style="animation-delay: 50ms">
+      <div id="search-engine" class="vg-select engine-select" data-value="google" data-options='[{"value":"google","label":"Google"},{"value":"youtube","label":"YouTube"},{"value":"twitch","label":"Twitch"},{"value":"duckduckgo","label":"DuckDuckGo"},{"value":"github","label":"GitHub"},{"value":"perplexity","label":"Perplexity"}]'></div>
       <input id="search-input" type="text" placeholder="Search or enter URL" autocomplete="off" autofocus />
       <button class="search-go" type="submit">Go</button>
     </form>
 
     <!-- Editable Quick Launch Dock -->
-    <section class="vg-liquid-card dock vg-anim-in" id="dock-section" style="animation-delay: 120ms">
+    <section class="vg-liquid-card dock vg-anim-in" id="dock-section" style="animation-delay: 90ms">
       <div class="dock-grid" id="dock-grid"></div>
     </section>
 
@@ -77,13 +109,38 @@
       </div>
     </form>
 
-    <!-- Draggable Modular Widgets Grid -->
-    <section class="widgets-grid vg-anim-in" id="widgets-grid" style="animation-delay: 160ms">
-      <article class="vg-liquid-card widget-card" id="card-timer" data-widget="timer" draggable="true">
-        <div class="widget-head">
-          <span>Session Timer</span>
-          <span class="badge">Synced</span>
+    <!-- About & Backend Diagnostics Modal -->
+    <section class="vg-liquid-card about-modal hidden" id="about-modal" role="dialog" aria-label="About VelvetGlass">
+      <div class="drawer-head">
+        <div class="rail-brand">
+          <img src="../icons/logo.svg" alt="VelvetGlass" class="brand-logo" />
+          <div>
+            <strong>VelvetGlass v1.2.0</strong>
+            <div class="about-sub" id="about-author">P4inz Interactive Labs · GNU GPLv3</div>
+          </div>
         </div>
+        <button class="glass-btn small" id="close-about" type="button">✕</button>
+      </div>
+      <p class="about-desc">Custom-built frosted browser workspace, zero-native UI engine, and live stream privacy shield. Zero telemetry, 100% local-first.</p>
+      <div class="about-links">
+        <a class="glass-btn" id="link-github" href="https://github.com/p4inz-code" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
+        <a class="glass-btn" id="link-repo" href="https://github.com/p4inz-code/velvetglass" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a class="glass-btn" id="link-linkedin" href="https://linkedin.com/in/p4inz-code" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="glass-btn" id="link-docs" href="https://github.com/p4inz-code/velvetglass#readme" target="_blank" rel="noopener noreferrer">Docs</a>
+      </div>
+      <div class="health-box">
+        <div class="health-head">
+          <span>Background Service Health</span>
+          <button class="glass-btn small" id="check-health-btn" type="button">Verify</button>
+        </div>
+        <div class="health-meta" id="health-status">Checking service worker...</div>
+      </div>
+    </section>
+
+    <!-- Draggable Modular Widgets Grid -->
+    <section class="widgets-grid vg-anim-in" id="widgets-grid" style="animation-delay: 130ms">
+      <article class="vg-liquid-card widget-card" id="card-timer" data-widget="timer" draggable="true">
+        <div class="widget-head"><span>Session Timer</span><span class="badge">Synced</span></div>
         <div class="timer-readout" id="nt-timer-val">00:00:00</div>
         <div class="btn-row">
           <button class="glass-btn" id="nt-timer-toggle" type="button">Start</button>
@@ -92,18 +149,12 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-notes" data-widget="notes" draggable="true">
-        <div class="widget-head">
-          <span>Notes</span>
-          <span class="badge">Auto-saved</span>
-        </div>
+        <div class="widget-head"><span>Notes</span><span class="badge">Auto-saved</span></div>
         <textarea id="nt-notes-input" class="notes-box" placeholder="Workspace notes..."></textarea>
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-goal" data-widget="goal" draggable="true">
-        <div class="widget-head">
-          <span id="goal-title-label">Session Goal</span>
-          <span class="badge" id="goal-count-badge">12 / 40</span>
-        </div>
+        <div class="widget-head"><span id="goal-title-label">Session Goal</span><span class="badge" id="goal-count-badge">12 / 40</span></div>
         <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
         <div class="goal-inputs">
           <input id="goal-title-in" type="text" class="mini-input" placeholder="Goal title" />
@@ -116,10 +167,7 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-ambient" data-widget="ambient" draggable="true">
-        <div class="widget-head">
-          <span>Ambient Audio</span>
-          <span class="badge" id="ambient-status">Muted</span>
-        </div>
+        <div class="widget-head"><span>Ambient Audio</span><span class="badge" id="ambient-status">Muted</span></div>
         <div class="control">
           <label>Soft Rain <span id="rain-val">0%</span></label>
           <div id="amb-rain" class="vg-slider" data-min="0" data-max="100" data-value="0"></div>
@@ -131,27 +179,12 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-shield" data-widget="shield" draggable="true">
-        <div class="widget-head">
-          <span>Privacy &amp; Surface</span>
-          <span class="badge">Live</span>
-        </div>
+        <div class="widget-head"><span>Privacy &amp; Surface</span><span class="badge">Live</span></div>
         <div class="toggle-list">
-          <div class="toggle-row">
-            <span>Stream-Safe Auto-Panic</span>
-            <button type="button" class="vg-switch" id="nt-stream-safe"></button>
-          </div>
-          <div class="toggle-row">
-            <span>Privacy Blur (Emails, IPs, Keys)</span>
-            <button type="button" class="vg-switch" id="nt-privacy-blur"></button>
-          </div>
-          <div class="toggle-row">
-            <span>Phishing &amp; Link Shield</span>
-            <button type="button" class="vg-switch" id="nt-link-shield"></button>
-          </div>
-          <div class="toggle-row">
-            <span>Global Surface Reskin</span>
-            <button type="button" class="vg-switch" id="nt-global-reskin"></button>
-          </div>
+          <div class="toggle-row"><span>Stream-Safe Auto-Panic</span><button type="button" class="vg-switch" id="nt-stream-safe"></button></div>
+          <div class="toggle-row"><span>Privacy Blur (Emails, IPs, Keys)</span><button type="button" class="vg-switch" id="nt-privacy-blur"></button></div>
+          <div class="toggle-row"><span>Phishing &amp; Link Shield</span><button type="button" class="vg-switch" id="nt-link-shield"></button></div>
+          <div class="toggle-row"><span>Global Surface Reskin</span><button type="button" class="vg-switch" id="nt-global-reskin"></button></div>
         </div>
       </article>
     </section>
@@ -178,6 +211,26 @@
           <button class="glass-btn small" data-preset="slate" type="button">Slate</button>
           <button class="glass-btn small" data-preset="violet" type="button">Violet</button>
         </div>
+      </div>
+
+      <div class="control">
+        <label>Slider Style</label>
+        <div id="ctrl-slider-style" class="vg-select" data-value="minimal" data-options='[{"value":"minimal","label":"Minimal Hairline"},{"value":"pill","label":"Chunky Pill"},{"value":"segmented","label":"Segmented Ticks"},{"value":"glow","label":"Luminous Glow"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Scrollbar Style</label>
+        <div id="ctrl-scrollbar-style" class="vg-select" data-value="minimal" data-options='[{"value":"minimal","label":"Minimal Thin"},{"value":"pill","label":"Floating Pill"},{"value":"edge","label":"Sharp Edge"},{"value":"hidden","label":"Auto-Hide"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Search Bar Style</label>
+        <div id="ctrl-search-style" class="vg-select" data-value="pill" data-options='[{"value":"pill","label":"Pill Glass"},{"value":"rounded","label":"Rounded Card"},{"value":"underline","label":"Minimal Underline"},{"value":"box","label":"Architectural Box"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Search Width</label>
+        <div id="ctrl-search-width" class="vg-select" data-value="standard" data-options='[{"value":"compact","label":"Compact (500px)"},{"value":"standard","label":"Standard (660px)"},{"value":"wide","label":"Wide (820px)"}]'></div>
       </div>
 
       <div class="control">
@@ -231,8 +284,13 @@
       </div>
 
       <div class="control">
+        <label>Card Entrance Animation</label>
+        <div id="ctrl-card-anim" class="vg-select" data-value="fade" data-options='[{"value":"fade","label":"Fade Up"},{"value":"spring","label":"Scale Spring"},{"value":"slide","label":"Horizontal Slide"},{"value":"none","label":"None"}]'></div>
+      </div>
+
+      <div class="control">
         <label>Canvas Background</label>
-        <div id="ctrl-canvas" class="vg-select" data-value="none" data-options='[{"value":"none","label":"Clean Surface"},{"value":"starfield","label":"Subtle Starfield"},{"value":"rain","label":"Glass Rain"}]'></div>
+        <div id="ctrl-canvas" class="vg-select" data-value="none" data-options='[{"value":"none","label":"Clean Surface"},{"value":"starfield","label":"Subtle Starfield"},{"value":"rain","label":"Glass Rain"},{"value":"grid","label":"Grid Pulse"},{"value":"aurora","label":"Aurora Wave"}]'></div>
       </div>
 
       <div class="control">
@@ -263,27 +321,28 @@
       <hr class="sep" />
 
       <div class="control">
-        <label>Clock Size <span id="csize-val">72px</span></label>
-        <div id="ctrl-csize" class="vg-slider" data-min="48" data-max="110" data-value="72"></div>
-      </div>
-      <div class="control">
-        <label>Custom Greeting</label>
-        <input type="text" id="ctrl-greeting" class="text-input" placeholder="Optional header label" />
-      </div>
-      <div class="control">
-        <label>Search Placeholder</label>
-        <input type="text" id="ctrl-search-ph" class="text-input" placeholder="Search or enter URL" />
-      </div>
-      <div class="control">
-        <label>Panic Veil Title</label>
-        <input type="text" id="ctrl-panic-title" class="text-input" placeholder="Screen Protected" />
+        <label>Keybinds (Single Key)</label>
+        <div class="keybind-row"><span>Panic Veil</span><div id="kb-panic" class="vg-select kb-sel" data-value="Escape" data-options='[{"value":"Escape","label":"Escape"},{"value":"F9","label":"F9"},{"value":"Pause","label":"Pause"}]'></div></div>
+        <div class="keybind-row"><span>Stream-Safe</span><div id="kb-stream" class="vg-select kb-sel" data-value="Insert" data-options='[{"value":"Insert","label":"Insert"},{"value":"F8","label":"F8"},{"value":"F10","label":"F10"}]'></div></div>
+        <div class="keybind-row"><span>Studio</span><div id="kb-settings" class="vg-select kb-sel" data-value="F2" data-options='[{"value":"F2","label":"F2"},{"value":"Backquote","label":"Backquote (`)"},{"value":"F4","label":"F4"}]'></div></div>
       </div>
 
       <hr class="sep" />
 
       <div class="control">
+        <label>Clock Size <span id="csize-val">72px</span></label>
+        <div id="ctrl-csize" class="vg-slider" data-min="48" data-max="110" data-value="72"></div>
+      </div>
+      <div class="control"><label>Custom Greeting</label><input type="text" id="ctrl-greeting" class="text-input" placeholder="Optional header label" /></div>
+      <div class="control"><label>Search Placeholder</label><input type="text" id="ctrl-search-ph" class="text-input" placeholder="Search or enter URL" /></div>
+      <div class="control"><label>Panic Veil Title</label><input type="text" id="ctrl-panic-title" class="text-input" placeholder="Screen Protected" /></div>
+      <div class="control"><label>LinkedIn URL (About)</label><input type="url" id="ctrl-linkedin" class="text-input" placeholder="https://linkedin.com/in/..." /></div>
+
+      <hr class="sep" />
+
+      <div class="control">
         <label>Click FX (All Tabs)</label>
-        <div id="ctrl-clickfx" class="vg-select" data-value="ripple" data-options='[{"value":"ripple","label":"Subtle Ripple"},{"value":"spark","label":"Particle Spark"},{"value":"ring","label":"Minimal Ring"},{"value":"none","label":"Off"}]'></div>
+        <div id="ctrl-clickfx" class="vg-select" data-value="ripple" data-options='[{"value":"ripple","label":"Subtle Ripple"},{"value":"spark","label":"Particle Spark"},{"value":"ring","label":"Minimal Ring"},{"value":"crosshair","label":"Crosshair Pulse"},{"value":"none","label":"Off"}]'></div>
       </div>
       <div class="toggle-row"><span>Cursor Aura</span><button type="button" class="vg-switch" id="ctrl-cursorglow"></button></div>
       <div class="toggle-row"><span>UI Sound FX</span><button type="button" class="vg-switch" id="ctrl-soundfx"></button></div>
@@ -305,10 +364,7 @@
       <hr class="sep" />
 
       <div class="control">
-        <div class="toggle-row">
-          <span>Opt-In Auto-Updater</span>
-          <button type="button" class="vg-switch" id="ctrl-updater-enabled"></button>
-        </div>
+        <div class="toggle-row"><span>Opt-In Auto-Updater</span><button type="button" class="vg-switch" id="ctrl-updater-enabled"></button></div>
         <input type="text" id="ctrl-updater-repo" class="text-input" placeholder="owner/repo" />
         <button class="glass-btn" id="ctrl-check-updates" type="button">Check Updates</button>
         <span class="updater-status" id="ctrl-updater-status">Disabled</span>

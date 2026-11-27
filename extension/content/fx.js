@@ -29,7 +29,7 @@
     const mode = fxState.clickFx || "ripple";
     if (mode === "none") return;
 
-    if (mode === "ripple" || mode === "ring") {
+    if (mode === "ripple" || mode === "ring" || mode === "crosshair") {
       const el = document.createElement("div");
       el.className = `vg-click-${mode}`;
       el.style.left = `${x}px`;
