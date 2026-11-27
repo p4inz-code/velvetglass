@@ -273,14 +273,24 @@ html, body {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-  gap: 16px;
+  gap: var(--vg-grid-gap, 16px);
 }
 
+.widgets-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.widgets-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .widget-card {
-  padding: 18px;
+  padding: var(--vg-card-pad, 18px);
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.brand-legal {
+  text-align: center;
+  font-size: 11px;
+  color: var(--vg-muted);
+  padding: 6px 0 2px;
 }
 
 .widget-card:hover { border-color: var(--vg-border-strong); }

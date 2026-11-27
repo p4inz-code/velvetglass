@@ -11,6 +11,15 @@
     root.classList.toggle("vg-scrollbars", Boolean(mods.glassScrollbars));
     root.classList.toggle("vg-global-reskin", Boolean(glass.globalReskin) && !excluded);
     root.classList.toggle("vg-hide-clutter", Boolean(glass.hideClutter) && !excluded);
+    root.classList.toggle("vg-smooth-anim", glass.smoothAnimations !== false);
+
+    const yt = glass.youtube || {};
+    const onYt = host.includes("youtube.com") && !excluded;
+    root.classList.toggle("vg-yt-no-shorts", onYt && Boolean(yt.hideShorts));
+    root.classList.toggle("vg-yt-no-home", onYt && Boolean(yt.hideHomeFeed));
+    root.classList.toggle("vg-yt-no-comments", onYt && Boolean(yt.hideComments));
+    root.classList.toggle("vg-yt-no-related", onYt && Boolean(yt.hideRelated));
+    root.classList.toggle("vg-yt-min-header", onYt && Boolean(yt.minimalHeader));
 
     SKIN_CLASSES.forEach((c) => root.classList.remove(c));
     const skins = glass.siteSkins || {};

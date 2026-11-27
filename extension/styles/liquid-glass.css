@@ -11,6 +11,10 @@ html[data-theme="dark"] {
   --vg-bg-dim: 0.5;
   --vg-bg-blur: 4px;
   --vg-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --vg-weight: 500;
+  --vg-tracking: 0em;
+  --vg-card-pad: 18px;
+  --vg-grid-gap: 16px;
 
   --vg-canvas: #0b0c10;
   --vg-canvas-grad: radial-gradient(circle at 50% 0%, #161821 0%, #0b0c10 70%);
@@ -59,6 +63,8 @@ html[data-theme="light"] {
   border-radius: var(--vg-radius);
   color: var(--vg-text);
   font-family: var(--vg-font);
+  font-weight: var(--vg-weight);
+  letter-spacing: var(--vg-tracking);
   transition: transform 0.24s var(--vg-ease), box-shadow 0.24s var(--vg-ease), border-color 0.24s var(--vg-ease), background 0.24s var(--vg-ease);
 }
 

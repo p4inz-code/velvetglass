@@ -93,6 +93,10 @@ async function loadState() {
     VGControls.setSwitch(el, glass.siteSkins?.[el.dataset.skin]);
   });
 
+  document.querySelectorAll("[data-yt]").forEach((el) => {
+    VGControls.setSwitch(el, glass.youtube?.[el.dataset.yt]);
+  });
+
   document.querySelectorAll("[data-priv]").forEach((el) => {
     if (el.dataset.priv === "blurIpsTokens") {
       VGControls.setSwitch(el, priv.blurIps && priv.blurTokens);
@@ -172,6 +176,14 @@ document.querySelectorAll("[data-skin]").forEach((el) => {
     const { glass } = await chrome.storage.local.get("glass");
     await patchGlass({ siteSkins: { ...(glass?.siteSkins || {}), [el.dataset.skin]: e.detail.checked } });
     flash("Skin updated");
+  });
+});
+
+document.querySelectorAll("[data-yt]").forEach((el) => {
+  el.addEventListener("vg:change", async (e) => {
+    const { glass } = await chrome.storage.local.get("glass");
+    await patchGlass({ youtube: { ...(glass?.youtube || {}), [el.dataset.yt]: e.detail.checked } });
+    flash("YouTube updated");
   });
 });
 

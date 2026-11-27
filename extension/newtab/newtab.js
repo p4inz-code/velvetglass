@@ -6,9 +6,18 @@ const SEARCH_URLS = {
 };
 
 const FONT_MAP = {
-  system: '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif',
-  grotesk: '"Inter", "Segoe UI", system-ui, sans-serif',
-  mono: '"JetBrains Mono", "Cascadia Code", Consolas, monospace'
+  system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  inter: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+  grotesk: '"Space Grotesk", "Segoe UI", system-ui, sans-serif',
+  mono: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+  serif: 'Georgia, "Times New Roman", serif'
+};
+
+const TRACKING_MAP = { tight: "-0.02em", normal: "0em", wide: "0.03em" };
+const DENSITY_MAP = {
+  compact: { pad: "12px", gap: "12px" },
+  standard: { pad: "18px", gap: "16px" },
+  relaxed: { pad: "24px", gap: "22px" }
 };
 
 const PRESETS = {
@@ -129,6 +138,11 @@ function applyGlassVars(glass, nt) {
   root.setProperty("--vg-bg-blur", `${glass?.wallpaperBlur ?? 4}px`);
   root.setProperty("--vg-clock-size", `${nt?.clockSize ?? 72}px`);
   root.setProperty("--vg-font", FONT_MAP[glass?.font || "system"] || FONT_MAP.system);
+  root.setProperty("--vg-weight", String(glass?.fontWeight || "500"));
+  root.setProperty("--vg-tracking", TRACKING_MAP[glass?.letterSpacing || "normal"] || "0em");
+  const dens = DENSITY_MAP[nt?.cardDensity || "standard"] || DENSITY_MAP.standard;
+  root.setProperty("--vg-card-pad", dens.pad);
+  root.setProperty("--vg-grid-gap", dens.gap);
 
   const bg = document.getElementById("bg-layer");
   const vid = document.getElementById("bg-video");
@@ -138,6 +152,7 @@ function applyGlassVars(glass, nt) {
     bg.classList.add("has-video"); bg.style.backgroundImage = "";
     vid.classList.remove("hidden");
     if (vid.src !== glass.videoUrl.trim()) vid.src = glass.videoUrl.trim();
+    vid.playbackRate = Number(glass?.videoSpeed || 1);
   } else {
     vid.classList.add("hidden");
     if (vid.src) vid.removeAttribute("src");
@@ -257,6 +272,8 @@ function renderAll() {
   document.getElementById("search-form").classList.toggle("hidden", nt.showSearch === false);
   document.getElementById("dock-section").classList.toggle("hidden", zen || nt.showDock === false);
   widgetsGrid.classList.toggle("hidden", zen);
+  widgetsGrid.classList.toggle("cols-2", nt.gridCols === "2");
+  widgetsGrid.classList.toggle("cols-3", nt.gridCols === "3");
   document.getElementById("card-timer").classList.toggle("hidden", nt.showTimer === false);
   document.getElementById("card-notes").classList.toggle("hidden", nt.showNotes === false);
   document.getElementById("card-goal").classList.toggle("hidden", nt.showGoal === false);
@@ -283,6 +300,11 @@ function renderAll() {
   VGControls.setSelect(document.getElementById("search-engine"), nt.searchEngine || "google");
   VGControls.setSelect(document.getElementById("ctrl-appearance"), glass.appearance || "dark");
   VGControls.setSelect(document.getElementById("ctrl-font"), glass.font || "system");
+  VGControls.setSelect(document.getElementById("ctrl-weight"), String(glass.fontWeight || "500"));
+  VGControls.setSelect(document.getElementById("ctrl-tracking"), glass.letterSpacing || "normal");
+  VGControls.setSelect(document.getElementById("ctrl-grid-cols"), nt.gridCols || "auto");
+  VGControls.setSelect(document.getElementById("ctrl-density"), nt.cardDensity || "standard");
+  VGControls.setSelect(document.getElementById("ctrl-vspeed"), String(glass.videoSpeed || 1));
   VGControls.setSelect(document.getElementById("ctrl-canvas"), glass.canvasPreset || "none");
   VGControls.setSelect(document.getElementById("ctrl-clickfx"), fx.clickFx || "ripple");
 
@@ -332,6 +354,7 @@ function renderAll() {
 
   VGControls.setSwitch(document.getElementById("ctrl-cursorglow"), fx.cursorGlow);
   VGControls.setSwitch(document.getElementById("ctrl-soundfx"), fx.soundFx);
+  VGControls.setSwitch(document.getElementById("ctrl-smooth-anim"), glass.smoothAnimations !== false);
   VGControls.setSwitch(document.getElementById("ctrl-show-clock"), nt.showClock !== false);
   VGControls.setSwitch(document.getElementById("ctrl-show-search"), nt.showSearch !== false);
   VGControls.setSwitch(document.getElementById("ctrl-24h"), nt.clock24h);
@@ -454,6 +477,11 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
 
 document.getElementById("ctrl-appearance").addEventListener("vg:change", (e) => patchStorage("glass", { appearance: e.detail.value }));
 document.getElementById("ctrl-font").addEventListener("vg:change", (e) => patchStorage("glass", { font: e.detail.value }));
+document.getElementById("ctrl-weight").addEventListener("vg:change", (e) => patchStorage("glass", { fontWeight: e.detail.value }));
+document.getElementById("ctrl-tracking").addEventListener("vg:change", (e) => patchStorage("glass", { letterSpacing: e.detail.value }));
+document.getElementById("ctrl-grid-cols").addEventListener("vg:change", (e) => patchStorage("newtab", { gridCols: e.detail.value }));
+document.getElementById("ctrl-density").addEventListener("vg:change", (e) => patchStorage("newtab", { cardDensity: e.detail.value }));
+document.getElementById("ctrl-vspeed").addEventListener("vg:change", (e) => patchStorage("glass", { videoSpeed: Number(e.detail.value) }));
 document.getElementById("ctrl-canvas").addEventListener("vg:change", (e) => patchStorage("glass", { canvasPreset: e.detail.value }));
 document.getElementById("ctrl-clickfx").addEventListener("vg:change", (e) => patchStorage("fx", { clickFx: e.detail.value }));
 
@@ -479,6 +507,7 @@ document.getElementById("ctrl-panic-title").addEventListener("change", (e) => pa
 
 document.getElementById("ctrl-cursorglow").addEventListener("vg:change", (e) => patchStorage("fx", { cursorGlow: e.detail.checked }));
 document.getElementById("ctrl-soundfx").addEventListener("vg:change", (e) => patchStorage("fx", { soundFx: e.detail.checked }));
+document.getElementById("ctrl-smooth-anim").addEventListener("vg:change", (e) => patchStorage("glass", { smoothAnimations: e.detail.checked }));
 document.getElementById("ctrl-show-clock").addEventListener("vg:change", (e) => patchStorage("newtab", { showClock: e.detail.checked }));
 document.getElementById("ctrl-show-search").addEventListener("vg:change", (e) => patchStorage("newtab", { showSearch: e.detail.checked }));
 document.getElementById("ctrl-24h").addEventListener("vg:change", (e) => patchStorage("newtab", { clock24h: e.detail.checked }));

@@ -207,7 +207,27 @@
 
       <div class="control">
         <label>Typography</label>
-        <div id="ctrl-font" class="vg-select" data-value="system" data-options='[{"value":"system","label":"System Sans"},{"value":"grotesk","label":"Geometric Sans"},{"value":"mono","label":"Monospace"}]'></div>
+        <div id="ctrl-font" class="vg-select" data-value="system" data-options='[{"value":"system","label":"System Sans"},{"value":"inter","label":"Inter Clean"},{"value":"grotesk","label":"Space Grotesk"},{"value":"mono","label":"JetBrains Mono"},{"value":"serif","label":"Editorial Serif"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Font Weight</label>
+        <div id="ctrl-weight" class="vg-select" data-value="500" data-options='[{"value":"400","label":"Regular (400)"},{"value":"500","label":"Medium (500)"},{"value":"600","label":"Semibold (600)"},{"value":"700","label":"Bold (700)"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Letter Spacing</label>
+        <div id="ctrl-tracking" class="vg-select" data-value="normal" data-options='[{"value":"tight","label":"Tight (-0.02em)"},{"value":"normal","label":"Normal (0em)"},{"value":"wide","label":"Wide (0.03em)"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Grid Columns</label>
+        <div id="ctrl-grid-cols" class="vg-select" data-value="auto" data-options='[{"value":"auto","label":"Auto Fit"},{"value":"2","label":"2 Columns"},{"value":"3","label":"3 Columns"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Card Density</label>
+        <div id="ctrl-density" class="vg-select" data-value="standard" data-options='[{"value":"compact","label":"Compact"},{"value":"standard","label":"Standard"},{"value":"relaxed","label":"Relaxed"}]'></div>
       </div>
 
       <div class="control">
@@ -223,6 +243,11 @@
       <div class="control">
         <label>Live Video Wallpaper URL (.mp4/.webm)</label>
         <input type="url" id="ctrl-video" class="text-input" placeholder="https://.../loop.mp4" />
+      </div>
+
+      <div class="control">
+        <label>Video Speed</label>
+        <div id="ctrl-vspeed" class="vg-select" data-value="1" data-options='[{"value":"0.5","label":"0.5x Slow"},{"value":"1","label":"1.0x Normal"},{"value":"1.25","label":"1.25x Fast"}]'></div>
       </div>
 
       <div class="control">
@@ -265,6 +290,7 @@
 
       <hr class="sep" />
 
+      <div class="toggle-row"><span>Smooth Animations</span><button type="button" class="vg-switch" id="ctrl-smooth-anim"></button></div>
       <div class="toggle-row"><span>Show Clock</span><button type="button" class="vg-switch" id="ctrl-show-clock"></button></div>
       <div class="toggle-row"><span>Show Search</span><button type="button" class="vg-switch" id="ctrl-show-search"></button></div>
       <div class="toggle-row"><span>24-Hour Clock</span><button type="button" class="vg-switch" id="ctrl-24h"></button></div>
@@ -297,6 +323,7 @@
       </div>
       <button class="glass-btn" id="export-chrome-theme" type="button">Export Chrome Theme</button>
       <button class="glass-btn" id="reset-defaults" type="button">Reset Defaults</button>
+      <div class="brand-legal">P4inz Interactive Labs · GNU GPLv3</div>
     </div>
   </aside>
 

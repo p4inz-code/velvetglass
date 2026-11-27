@@ -32,6 +32,14 @@
     const list = modal.querySelector("#vg-palette-list");
 
     const actions = [
+      { label: "Toggle Picture-in-Picture (PiP)", hint: "Video", run: async () => {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture().catch(() => {});
+        } else {
+          const v = Array.from(document.querySelectorAll("video")).find((el) => el.readyState >= 2 && el.videoWidth > 0);
+          if (v) await v.requestPictureInPicture().catch(() => {});
+        }
+      }},
       { label: "Toggle Panic Veil", hint: "Alt+Shift+P", run: async () => {
         const { panicMode } = await chrome.storage.local.get("panicMode");
         await chrome.storage.local.set({ panicMode: !panicMode });
