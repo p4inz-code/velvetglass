@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,46 +11,43 @@
   <div id="bg-layer" class="bg-layer">
     <video id="bg-video" class="bg-video hidden" autoplay loop muted playsinline></video>
     <canvas id="bg-canvas" class="bg-canvas hidden"></canvas>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
   </div>
 
   <!-- Top Bar -->
-  <header class="topbar">
+  <header class="topbar vg-anim-in">
     <div class="status-group">
+      <div class="brand-chip vg-liquid-pill">
+        <img src="../icons/logo.svg" alt="VelvetGlass" class="brand-logo" />
+        <span>VelvetGlass</span>
+      </div>
       <span class="vg-liquid-pill status-pill" id="shield-pill">Stream-Safe: OFF</span>
-      <button class="vg-liquid-pill action-pill" id="nt-panic-btn" type="button">Panic Veil (Alt+Shift+P)</button>
+      <button class="vg-liquid-pill action-pill" id="nt-panic-btn" type="button">Panic Veil</button>
       <a class="vg-liquid-pill update-pill hidden" id="nt-update-pill" href="#" target="_blank" rel="noopener noreferrer">Update Available</a>
     </div>
     <div class="status-group">
+      <button class="vg-liquid-pill icon-btn" id="theme-toggle-btn" type="button" title="Switch Dark / Light Mode">Light</button>
       <button class="vg-liquid-pill icon-btn" id="open-add-card" type="button" title="Add Custom Card">+ Card</button>
       <button class="vg-liquid-pill icon-btn" id="zen-btn" type="button" title="Toggle Zen Mode">Zen</button>
-      <button class="vg-liquid-pill icon-btn" id="open-customizer" type="button" title="Open VelvetGlass Studio">Studio</button>
+      <button class="vg-liquid-pill icon-btn" id="open-customizer" type="button" title="Open Studio">Studio</button>
     </div>
   </header>
 
   <!-- Main Centerpiece -->
   <main class="stage">
-    <section class="hero">
+    <section class="hero vg-anim-in" style="animation-delay: 40ms">
       <div class="greeting hidden" id="greeting-line"></div>
       <div class="clock" id="clock">00:00</div>
       <div class="date-line" id="date-line">Loading...</div>
     </section>
 
-    <form class="vg-liquid-card search-bar" id="search-form">
-      <select id="search-engine" class="engine-select" aria-label="Search engine">
-        <option value="google">Google</option>
-        <option value="youtube">YouTube</option>
-        <option value="twitch">Twitch</option>
-        <option value="duckduckgo">DuckDuckGo</option>
-      </select>
-      <input id="search-input" type="text" placeholder="Search or enter URL..." autocomplete="off" autofocus />
+    <form class="vg-liquid-card search-bar vg-anim-in" id="search-form" style="animation-delay: 80ms">
+      <div id="search-engine" class="vg-select engine-select" data-value="google" data-options='[{"value":"google","label":"Google"},{"value":"youtube","label":"YouTube"},{"value":"twitch","label":"Twitch"},{"value":"duckduckgo","label":"DuckDuckGo"}]'></div>
+      <input id="search-input" type="text" placeholder="Search or enter URL" autocomplete="off" autofocus />
       <button class="search-go" type="submit">Go</button>
     </form>
 
     <!-- Editable Quick Launch Dock -->
-    <section class="vg-liquid-card dock" id="dock-section">
+    <section class="vg-liquid-card dock vg-anim-in" id="dock-section" style="animation-delay: 120ms">
       <div class="dock-grid" id="dock-grid"></div>
     </section>
 
@@ -59,7 +56,7 @@
       <strong>Add Shortcut</strong>
       <div class="modal-row">
         <input id="sc-icon" type="text" maxlength="3" placeholder="VG" value="VG" class="mini-input icon-in" />
-        <input id="sc-name" type="text" placeholder="Label (e.g. Kick)" required class="mini-input" />
+        <input id="sc-name" type="text" placeholder="Label" required class="mini-input" />
       </div>
       <input id="sc-url" type="url" placeholder="https://..." required class="mini-input" />
       <div class="btn-row">
@@ -72,11 +69,7 @@
     <form class="vg-liquid-card shortcut-modal hidden" id="add-card-modal">
       <strong>Add Custom Card</strong>
       <input id="cc-title" type="text" placeholder="Card Title" required class="mini-input" />
-      <select id="cc-type" class="mini-input">
-        <option value="note">Notes Card</option>
-        <option value="counter">Counter / Goal Card</option>
-        <option value="link">Quick Link Card</option>
-      </select>
+      <div id="cc-type" class="vg-select" data-value="note" data-options='[{"value":"note","label":"Notes Card"},{"value":"counter","label":"Counter / Goal Card"},{"value":"link","label":"Quick Link Card"}]'></div>
       <input id="cc-extra" type="text" placeholder="URL (for Link) or Target (for Counter)" class="mini-input" />
       <div class="btn-row">
         <button class="glass-btn" type="submit">Add Card</button>
@@ -85,7 +78,7 @@
     </form>
 
     <!-- Draggable Modular Widgets Grid -->
-    <section class="widgets-grid" id="widgets-grid">
+    <section class="widgets-grid vg-anim-in" id="widgets-grid" style="animation-delay: 160ms">
       <article class="vg-liquid-card widget-card" id="card-timer" data-widget="timer" draggable="true">
         <div class="widget-head">
           <span>Session Timer</span>
@@ -103,18 +96,18 @@
           <span>Notes</span>
           <span class="badge">Auto-saved</span>
         </div>
-        <textarea id="nt-notes-input" class="notes-box" placeholder="Broadcast checklist, reminders..."></textarea>
+        <textarea id="nt-notes-input" class="notes-box" placeholder="Workspace notes..."></textarea>
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-goal" data-widget="goal" draggable="true">
         <div class="widget-head">
-          <span id="goal-title-label">Stream Goal</span>
-          <span class="badge" id="goal-count-badge">18 / 50</span>
+          <span id="goal-title-label">Session Goal</span>
+          <span class="badge" id="goal-count-badge">12 / 40</span>
         </div>
         <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
         <div class="goal-inputs">
           <input id="goal-title-in" type="text" class="mini-input" placeholder="Goal title" />
-          <input id="goal-target-in" type="number" min="1" class="mini-input num-in" placeholder="50" />
+          <input id="goal-target-in" type="number" min="1" class="mini-input num-in" placeholder="40" />
         </div>
         <div class="btn-row">
           <button class="glass-btn" id="goal-dec" type="button">-1</button>
@@ -129,11 +122,11 @@
         </div>
         <div class="control">
           <label>Soft Rain <span id="rain-val">0%</span></label>
-          <input type="range" id="amb-rain" min="0" max="100" value="0" />
+          <div id="amb-rain" class="vg-slider" data-min="0" data-max="100" data-value="0"></div>
         </div>
         <div class="control">
-          <label>Cosmic Pad <span id="synth-val">0%</span></label>
-          <input type="range" id="amb-synth" min="0" max="100" value="0" />
+          <label>Warm Pad <span id="synth-val">0%</span></label>
+          <div id="amb-synth" class="vg-slider" data-min="0" data-max="100" data-value="0"></div>
         </div>
       </article>
 
@@ -143,96 +136,83 @@
           <span class="badge">Live</span>
         </div>
         <div class="toggle-list">
-          <label class="toggle-row">
+          <div class="toggle-row">
             <span>Stream-Safe Auto-Panic</span>
-            <input type="checkbox" id="nt-stream-safe" />
-          </label>
-          <label class="toggle-row">
+            <button type="button" class="vg-switch" id="nt-stream-safe"></button>
+          </div>
+          <div class="toggle-row">
             <span>Privacy Blur (Emails, IPs, Keys)</span>
-            <input type="checkbox" id="nt-privacy-blur" />
-          </label>
-          <label class="toggle-row">
+            <button type="button" class="vg-switch" id="nt-privacy-blur"></button>
+          </div>
+          <div class="toggle-row">
             <span>Phishing &amp; Link Shield</span>
-            <input type="checkbox" id="nt-link-shield" />
-          </label>
-          <label class="toggle-row">
-            <span>Global Liquid Glass</span>
-            <input type="checkbox" id="nt-global-reskin" />
-          </label>
+            <button type="button" class="vg-switch" id="nt-link-shield"></button>
+          </div>
+          <div class="toggle-row">
+            <span>Global Surface Reskin</span>
+            <button type="button" class="vg-switch" id="nt-global-reskin"></button>
+          </div>
         </div>
       </article>
     </section>
   </main>
 
-  <!-- Slide-out Liquid Glass Studio Drawer -->
+  <!-- Slide-out Studio Drawer -->
   <aside class="vg-liquid-card drawer" id="customizer-drawer">
     <div class="drawer-head">
-      <h2>VelvetGlass Studio</h2>
+      <h2>Studio</h2>
       <button class="glass-btn small" id="close-customizer" type="button">✕</button>
     </div>
 
     <div class="drawer-body">
       <div class="control">
-        <label>Preset Theme</label>
+        <label>Appearance</label>
+        <div id="ctrl-appearance" class="vg-select" data-value="dark" data-options='[{"value":"dark","label":"Dark"},{"value":"light","label":"Light"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Preset</label>
         <div class="preset-grid">
-          <button class="glass-btn small" data-preset="cosmic" type="button">Cosmic</button>
-          <button class="glass-btn small" data-preset="cyber" type="button">Cyber</button>
-          <button class="glass-btn small" data-preset="oled" type="button">OLED</button>
-          <button class="glass-btn small" data-preset="lavender" type="button">Lavender</button>
+          <button class="glass-btn small" data-preset="obsidian" type="button">Obsidian</button>
+          <button class="glass-btn small" data-preset="porcelain" type="button">Porcelain</button>
+          <button class="glass-btn small" data-preset="slate" type="button">Slate</button>
+          <button class="glass-btn small" data-preset="violet" type="button">Violet</button>
         </div>
       </div>
 
       <div class="control">
-        <label>Purple Hue <span id="hue-val">272°</span></label>
-        <input type="range" id="ctrl-hue" min="245" max="315" value="272" />
+        <label>Glass Blur <span id="blur-val">20px</span></label>
+        <div id="ctrl-blur" class="vg-slider" data-min="6" data-max="40" data-value="20"></div>
       </div>
 
       <div class="control">
-        <label>Liquid Blur <span id="blur-val">22px</span></label>
-        <input type="range" id="ctrl-blur" min="6" max="40" value="22" />
+        <label>Surface Opacity <span id="opacity-val">72%</span></label>
+        <div id="ctrl-opacity" class="vg-slider" data-min="20" data-max="95" data-value="72"></div>
       </div>
 
       <div class="control">
-        <label>Glass Opacity <span id="opacity-val">18%</span></label>
-        <input type="range" id="ctrl-opacity" min="6" max="45" value="18" />
+        <label>Edge Highlight <span id="rim-val">14%</span></label>
+        <div id="ctrl-rim" class="vg-slider" data-min="0" data-max="50" data-value="14"></div>
       </div>
 
       <div class="control">
-        <label>Specular Rim <span id="rim-val">34%</span></label>
-        <input type="range" id="ctrl-rim" min="5" max="70" value="34" />
+        <label>Corner Radius <span id="radius-val">16px</span></label>
+        <div id="ctrl-radius" class="vg-slider" data-min="6" data-max="28" data-value="16"></div>
       </div>
 
       <div class="control">
-        <label>Corner Radius <span id="radius-val">22px</span></label>
-        <input type="range" id="ctrl-radius" min="8" max="32" value="22" />
-      </div>
-
-      <div class="control">
-        <label>Glass Saturation <span id="sat-val">185%</span></label>
-        <input type="range" id="ctrl-sat" min="100" max="240" value="185" />
-      </div>
-
-      <div class="control">
-        <label>Glow Intensity <span id="glow-val">40%</span></label>
-        <input type="range" id="ctrl-glow" min="0" max="100" value="40" />
+        <label>Accent Hue <span id="hue-val">220°</span></label>
+        <div id="ctrl-hue" class="vg-slider" data-min="0" data-max="360" data-value="220"></div>
       </div>
 
       <div class="control">
         <label>Typography</label>
-        <select id="ctrl-font">
-          <option value="system">SF Pro / System</option>
-          <option value="grotesk">Geometric Sans</option>
-          <option value="mono">JetBrains / Monospace</option>
-        </select>
+        <div id="ctrl-font" class="vg-select" data-value="system" data-options='[{"value":"system","label":"System Sans"},{"value":"grotesk","label":"Geometric Sans"},{"value":"mono","label":"Monospace"}]'></div>
       </div>
 
       <div class="control">
-        <label>Background Preset</label>
-        <select id="ctrl-preset">
-          <option value="cosmic">Cosmic Velvet Orbs</option>
-          <option value="aurora">Aurora Violet Mist</option>
-          <option value="oled">OLED Midnight Purple</option>
-        </select>
+        <label>Canvas Background</label>
+        <div id="ctrl-canvas" class="vg-select" data-value="none" data-options='[{"value":"none","label":"Clean Surface"},{"value":"starfield","label":"Subtle Starfield"},{"value":"rain","label":"Glass Rain"}]'></div>
       </div>
 
       <div class="control">
@@ -246,37 +226,28 @@
       </div>
 
       <div class="control">
-        <label>Interactive Canvas FX</label>
-        <select id="ctrl-canvas">
-          <option value="none">None</option>
-          <option value="starfield">Cosmic Starfield</option>
-          <option value="rain">Glass Raindrops</option>
-        </select>
-      </div>
-
-      <div class="control">
-        <label>Wallpaper Dim <span id="dim-val">45%</span></label>
-        <input type="range" id="ctrl-dim" min="0" max="85" value="45" />
+        <label>Wallpaper Dim <span id="dim-val">50%</span></label>
+        <div id="ctrl-dim" class="vg-slider" data-min="0" data-max="85" data-value="50"></div>
       </div>
 
       <div class="control">
         <label>Wallpaper Blur <span id="wblur-val">4px</span></label>
-        <input type="range" id="ctrl-wblur" min="0" max="24" value="4" />
+        <div id="ctrl-wblur" class="vg-slider" data-min="0" data-max="24" data-value="4"></div>
       </div>
 
       <hr class="sep" />
 
       <div class="control">
-        <label>Clock Size <span id="csize-val">76px</span></label>
-        <input type="range" id="ctrl-csize" min="48" max="110" value="76" />
+        <label>Clock Size <span id="csize-val">72px</span></label>
+        <div id="ctrl-csize" class="vg-slider" data-min="48" data-max="110" data-value="72"></div>
       </div>
       <div class="control">
         <label>Custom Greeting</label>
-        <input type="text" id="ctrl-greeting" class="text-input" placeholder="e.g. Live Workspace" />
+        <input type="text" id="ctrl-greeting" class="text-input" placeholder="Optional header label" />
       </div>
       <div class="control">
         <label>Search Placeholder</label>
-        <input type="text" id="ctrl-search-ph" class="text-input" placeholder="Search or enter URL..." />
+        <input type="text" id="ctrl-search-ph" class="text-input" placeholder="Search or enter URL" />
       </div>
       <div class="control">
         <label>Panic Veil Title</label>
@@ -287,40 +258,33 @@
 
       <div class="control">
         <label>Click FX (All Tabs)</label>
-        <select id="ctrl-clickfx">
-          <option value="ripple">Liquid Ripple</option>
-          <option value="spark">Violet Spark Burst</option>
-          <option value="ring">Minimal Glass Ring</option>
-          <option value="none">Off</option>
-        </select>
+        <div id="ctrl-clickfx" class="vg-select" data-value="ripple" data-options='[{"value":"ripple","label":"Subtle Ripple"},{"value":"spark","label":"Particle Spark"},{"value":"ring","label":"Minimal Ring"},{"value":"none","label":"Off"}]'></div>
       </div>
-      <label class="toggle-row"><span>Cursor Aura Glow</span><input type="checkbox" id="ctrl-cursorglow" /></label>
-      <label class="toggle-row"><span>UI Sound FX (Opt-In)</span><input type="checkbox" id="ctrl-soundfx" /></label>
+      <div class="toggle-row"><span>Cursor Aura</span><button type="button" class="vg-switch" id="ctrl-cursorglow"></button></div>
+      <div class="toggle-row"><span>UI Sound FX</span><button type="button" class="vg-switch" id="ctrl-soundfx"></button></div>
 
       <hr class="sep" />
 
-      <label class="toggle-row"><span>Show Clock</span><input type="checkbox" id="ctrl-show-clock" /></label>
-      <label class="toggle-row"><span>Show Search Bar</span><input type="checkbox" id="ctrl-show-search" /></label>
-      <label class="toggle-row"><span>24-Hour Clock</span><input type="checkbox" id="ctrl-24h" /></label>
-      <label class="toggle-row"><span>Show Seconds</span><input type="checkbox" id="ctrl-seconds" /></label>
-      <label class="toggle-row"><span>Quick Launch Dock</span><input type="checkbox" id="ctrl-dock" /></label>
-      <label class="toggle-row"><span>Session Timer</span><input type="checkbox" id="ctrl-timer" /></label>
-      <label class="toggle-row"><span>Notes</span><input type="checkbox" id="ctrl-notes" /></label>
-      <label class="toggle-row"><span>Goal Tracker</span><input type="checkbox" id="ctrl-goal" /></label>
-      <label class="toggle-row"><span>Ambient Audio</span><input type="checkbox" id="ctrl-ambient" /></label>
-      <label class="toggle-row"><span>Privacy &amp; Surface</span><input type="checkbox" id="ctrl-shield" /></label>
+      <div class="toggle-row"><span>Show Clock</span><button type="button" class="vg-switch" id="ctrl-show-clock"></button></div>
+      <div class="toggle-row"><span>Show Search</span><button type="button" class="vg-switch" id="ctrl-show-search"></button></div>
+      <div class="toggle-row"><span>24-Hour Clock</span><button type="button" class="vg-switch" id="ctrl-24h"></button></div>
+      <div class="toggle-row"><span>Show Seconds</span><button type="button" class="vg-switch" id="ctrl-seconds"></button></div>
+      <div class="toggle-row"><span>Quick Launch Dock</span><button type="button" class="vg-switch" id="ctrl-dock"></button></div>
+      <div class="toggle-row"><span>Session Timer</span><button type="button" class="vg-switch" id="ctrl-timer"></button></div>
+      <div class="toggle-row"><span>Notes</span><button type="button" class="vg-switch" id="ctrl-notes"></button></div>
+      <div class="toggle-row"><span>Goal Tracker</span><button type="button" class="vg-switch" id="ctrl-goal"></button></div>
+      <div class="toggle-row"><span>Ambient Audio</span><button type="button" class="vg-switch" id="ctrl-ambient"></button></div>
+      <div class="toggle-row"><span>Privacy &amp; Surface</span><button type="button" class="vg-switch" id="ctrl-shield"></button></div>
 
       <hr class="sep" />
 
       <div class="control">
-        <label class="toggle-row">
+        <div class="toggle-row">
           <span>Opt-In Auto-Updater</span>
-          <input type="checkbox" id="ctrl-updater-enabled" />
-        </label>
-        <input type="text" id="ctrl-updater-repo" class="text-input" placeholder="owner/repo (GitHub)" />
-        <div class="btn-row">
-          <button class="glass-btn" id="ctrl-check-updates" type="button">Check Updates</button>
+          <button type="button" class="vg-switch" id="ctrl-updater-enabled"></button>
         </div>
+        <input type="text" id="ctrl-updater-repo" class="text-input" placeholder="owner/repo" />
+        <button class="glass-btn" id="ctrl-check-updates" type="button">Check Updates</button>
         <span class="updater-status" id="ctrl-updater-status">Disabled</span>
       </div>
 
@@ -331,11 +295,12 @@
         <button class="glass-btn" id="import-profile-btn" type="button">Import .json</button>
         <input type="file" id="import-profile-file" accept=".json" class="hidden" />
       </div>
-      <button class="glass-btn" id="export-chrome-theme" type="button">Export Chrome Theme (Hue Sync)</button>
-      <button class="glass-btn" id="reset-defaults" type="button">Reset All to Defaults</button>
+      <button class="glass-btn" id="export-chrome-theme" type="button">Export Chrome Theme</button>
+      <button class="glass-btn" id="reset-defaults" type="button">Reset Defaults</button>
     </div>
   </aside>
 
+  <script src="../styles/controls.js"></script>
   <script src="newtab.js"></script>
 </body>
 </html>

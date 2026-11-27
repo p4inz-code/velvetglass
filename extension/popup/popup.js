@@ -1,4 +1,5 @@
 const panicBtn = document.getElementById("panic-btn");
+const popThemeBtn = document.getElementById("pop-theme-btn");
 const statusMsg = document.getElementById("status-msg");
 const globalReskinEl = document.getElementById("global-reskin");
 const siteEnabledEl = document.getElementById("site-enabled");
@@ -10,6 +11,7 @@ const customKeywordsEl = document.getElementById("custom-keywords");
 const autoPanicDomainsEl = document.getElementById("autopanic-domains");
 
 let activeHost = null;
+let currentAppearance = "dark";
 
 function flash(text) {
   statusMsg.textContent = text;
@@ -26,17 +28,21 @@ document.querySelectorAll(".tab").forEach((tab) => {
 });
 
 function applyPopupTokens(glass) {
+  currentAppearance = glass?.appearance === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", currentAppearance);
+  popThemeBtn.textContent = currentAppearance === "light" ? "Dark" : "Light";
+
   const root = document.documentElement.style;
-  root.setProperty("--vg-hue", String(glass?.hue ?? 272));
-  root.setProperty("--vg-blur", `${glass?.blur ?? 22}px`);
-  root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.18));
-  root.setProperty("--vg-rim", String((glass?.rim ?? 34) / 100));
-  root.setProperty("--vg-radius", `${glass?.radius ?? 22}px`);
-  root.setProperty("--vg-sat", `${glass?.saturation ?? 185}%`);
-  root.setProperty("--vg-glow", String(((glass?.glow ?? 40) / 100) * 0.45));
+  root.setProperty("--vg-hue", String(glass?.hue ?? 220));
+  root.setProperty("--vg-blur", `${glass?.blur ?? 20}px`);
+  root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.72));
+  root.setProperty("--vg-rim", String((glass?.rim ?? 14) / 100));
+  root.setProperty("--vg-radius", `${glass?.radius ?? 16}px`);
 }
 
 async function loadState() {
+  VGControls.initAll(document);
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
     const u = new URL(tab?.url || "");
@@ -51,10 +57,10 @@ async function loadState() {
   applyPopupTokens(glass);
 
   panicBtn.classList.toggle("active", Boolean(state.panicMode));
-  panicBtn.textContent = state.panicMode ? "PANIC: ON" : "PANIC: OFF";
+  panicBtn.textContent = state.panicMode ? "Panic: ON" : "Panic: OFF";
 
-  globalReskinEl.checked = Boolean(glass.globalReskin);
-  hideClutterEl.checked = Boolean(glass.hideClutter);
+  VGControls.setSwitch(globalReskinEl, glass.globalReskin);
+  VGControls.setSwitch(hideClutterEl, glass.hideClutter);
 
   const excluded = Array.isArray(glass.excludedHosts) ? glass.excludedHosts : [];
   const cssKey = activeHost || "*";
@@ -64,34 +70,34 @@ async function loadState() {
   if (activeHost) {
     siteHostLabel.textContent = activeHost;
     siteEnabledEl.disabled = false;
-    siteEnabledEl.checked = !excluded.includes(activeHost);
+    VGControls.setSwitch(siteEnabledEl, !excluded.includes(activeHost));
   } else {
     siteHostLabel.textContent = "Internal / New Tab";
     siteEnabledEl.disabled = true;
-    siteEnabledEl.checked = true;
+    VGControls.setSwitch(siteEnabledEl, true);
   }
 
-  document.getElementById("p-hue").value = glass.hue ?? 272;
-  document.getElementById("p-hue-val").textContent = `${glass.hue ?? 272}°`;
-  document.getElementById("p-blur").value = glass.blur ?? 22;
-  document.getElementById("p-blur-val").textContent = `${glass.blur ?? 22}px`;
-  const opPct = Math.round((glass.opacity ?? 0.18) * 100);
-  document.getElementById("p-opacity").value = opPct;
+  const opPct = Math.round((glass.opacity ?? 0.72) * 100);
+  VGControls.setSlider(document.getElementById("p-blur"), glass.blur ?? 20);
+  document.getElementById("p-blur-val").textContent = `${glass.blur ?? 20}px`;
+  VGControls.setSlider(document.getElementById("p-opacity"), opPct);
   document.getElementById("p-opacity-val").textContent = `${opPct}%`;
+  VGControls.setSlider(document.getElementById("p-hue"), glass.hue ?? 220);
+  document.getElementById("p-hue-val").textContent = `${glass.hue ?? 220}°`;
 
   document.querySelectorAll("[data-mod]").forEach((el) => {
-    el.checked = Boolean(state.modules?.[el.dataset.mod]);
+    VGControls.setSwitch(el, state.modules?.[el.dataset.mod]);
   });
 
   document.querySelectorAll("[data-skin]").forEach((el) => {
-    el.checked = Boolean(glass.siteSkins?.[el.dataset.skin]);
+    VGControls.setSwitch(el, glass.siteSkins?.[el.dataset.skin]);
   });
 
   document.querySelectorAll("[data-priv]").forEach((el) => {
     if (el.dataset.priv === "blurIpsTokens") {
-      el.checked = Boolean(priv.blurIps && priv.blurTokens);
+      VGControls.setSwitch(el, priv.blurIps && priv.blurTokens);
     } else {
-      el.checked = Boolean(priv[el.dataset.priv]);
+      VGControls.setSwitch(el, priv[el.dataset.priv]);
     }
   });
 
@@ -106,84 +112,77 @@ async function patchGlass(patch) {
   applyPopupTokens(next);
 }
 
+popThemeBtn.addEventListener("click", () => {
+  patchGlass({ appearance: currentAppearance === "light" ? "dark" : "light" });
+});
+
 panicBtn.addEventListener("click", async () => {
   const { panicMode } = await chrome.storage.local.get("panicMode");
   const next = !panicMode;
   await chrome.storage.local.set({ panicMode: next });
   panicBtn.classList.toggle("active", next);
-  panicBtn.textContent = next ? "PANIC: ON" : "PANIC: OFF";
+  panicBtn.textContent = next ? "Panic: ON" : "Panic: OFF";
   flash(next ? "Panic ON" : "Panic OFF");
 });
 
-globalReskinEl.addEventListener("change", () => {
-  patchGlass({ globalReskin: globalReskinEl.checked });
-  flash("Updated");
-});
+globalReskinEl.addEventListener("vg:change", (e) => { patchGlass({ globalReskin: e.detail.checked }); flash("Updated"); });
+hideClutterEl.addEventListener("vg:change", (e) => { patchGlass({ hideClutter: e.detail.checked }); flash("Updated"); });
 
-hideClutterEl.addEventListener("change", () => {
-  patchGlass({ hideClutter: hideClutterEl.checked });
-  flash("Updated");
-});
-
-siteEnabledEl.addEventListener("change", async () => {
+siteEnabledEl.addEventListener("vg:change", async (e) => {
   if (!activeHost) return;
   const { glass } = await chrome.storage.local.get("glass");
   const set = new Set(glass?.excludedHosts || []);
-  if (siteEnabledEl.checked) set.delete(activeHost);
+  if (e.detail.checked) set.delete(activeHost);
   else set.add(activeHost);
   await patchGlass({ excludedHosts: Array.from(set) });
-  flash(siteEnabledEl.checked ? "Site themed" : "Site excluded");
+  flash(e.detail.checked ? "Site themed" : "Site excluded");
 });
 
 document.getElementById("save-site-css").addEventListener("click", async () => {
   const { glass } = await chrome.storage.local.get("glass");
   const key = activeHost || "*";
-  const nextCss = { ...(glass?.perSiteCss || {}), [key]: siteCssInput.value };
-  await patchGlass({ perSiteCss: nextCss });
+  await patchGlass({ perSiteCss: { ...(glass?.perSiteCss || {}), [key]: siteCssInput.value } });
   flash("CSS saved");
 });
 
-document.getElementById("p-hue").addEventListener("input", (e) => {
-  document.getElementById("p-hue-val").textContent = `${e.target.value}°`;
-  patchGlass({ hue: Number(e.target.value) });
-});
-
-document.getElementById("p-blur").addEventListener("input", (e) => {
-  document.getElementById("p-blur-val").textContent = `${e.target.value}px`;
-  patchGlass({ blur: Number(e.target.value) });
-});
-
-document.getElementById("p-opacity").addEventListener("input", (e) => {
-  document.getElementById("p-opacity-val").textContent = `${e.target.value}%`;
-  patchGlass({ opacity: Number(e.target.value) / 100 });
-});
+const bindPopSlider = (id, labelId, key, unit, scale = 1) => {
+  const el = document.getElementById(id);
+  const update = (val) => {
+    document.getElementById(labelId).textContent = `${val}${unit}`;
+    patchGlass({ [key]: val / scale });
+  };
+  el.addEventListener("vg:input", (e) => update(e.detail.value));
+  el.addEventListener("vg:change", (e) => update(e.detail.value));
+};
+bindPopSlider("p-blur", "p-blur-val", "blur", "px");
+bindPopSlider("p-opacity", "p-opacity-val", "opacity", "%", 100);
+bindPopSlider("p-hue", "p-hue-val", "hue", "°");
 
 document.querySelectorAll("[data-mod]").forEach((el) => {
-  el.addEventListener("change", async () => {
+  el.addEventListener("vg:change", async (e) => {
     const { modules } = await chrome.storage.local.get("modules");
-    modules[el.dataset.mod] = el.checked;
+    modules[el.dataset.mod] = e.detail.checked;
     await chrome.storage.local.set({ modules });
     flash("Saved");
   });
 });
 
 document.querySelectorAll("[data-skin]").forEach((el) => {
-  el.addEventListener("change", async () => {
+  el.addEventListener("vg:change", async (e) => {
     const { glass } = await chrome.storage.local.get("glass");
-    const siteSkins = { ...(glass?.siteSkins || {}), [el.dataset.skin]: el.checked };
-    await patchGlass({ siteSkins });
+    await patchGlass({ siteSkins: { ...(glass?.siteSkins || {}), [el.dataset.skin]: e.detail.checked } });
     flash("Skin updated");
   });
 });
 
 document.querySelectorAll("[data-priv]").forEach((el) => {
-  el.addEventListener("change", async () => {
+  el.addEventListener("vg:change", async (e) => {
     const { privacy } = await chrome.storage.local.get("privacy");
     if (el.dataset.priv === "blurIpsTokens") {
-      privacy.blurIps = el.checked;
-      privacy.blurTokens = el.checked;
+      privacy.blurIps = e.detail.checked;
+      privacy.blurTokens = e.detail.checked;
     } else {
-      privacy[el.dataset.priv] = el.checked;
+      privacy[el.dataset.priv] = e.detail.checked;
     }
     await chrome.storage.local.set({ privacy });
     flash("Saved");
@@ -204,8 +203,6 @@ autoPanicDomainsEl.addEventListener("change", async () => {
   flash("Domains saved");
 });
 
-document.getElementById("open-newtab").addEventListener("click", () => {
-  chrome.tabs.create({ url: "chrome://newtab" });
-});
+document.getElementById("open-newtab").addEventListener("click", () => chrome.tabs.create({ url: "chrome://newtab" }));
 
 loadState();

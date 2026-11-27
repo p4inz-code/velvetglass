@@ -13,11 +13,11 @@ CHROME_SHIM = """<script>
   const store = {
     panicMode: false,
     glass: {
-      presetName: "cosmic", hue: 272, blur: 22, opacity: 0.18, rim: 34,
-      radius: 22, saturation: 185, glow: 40, font: "system",
-      wallpaperPreset: "cosmic", canvasPreset: "starfield", wallpaperUrl: "",
-      videoUrl: "", wallpaperDim: 45, wallpaperBlur: 4,
-      globalReskin: true, hideClutter: true, excludedHosts: [],
+      appearance: "dark", presetName: "obsidian", hue: 220, blur: 20, opacity: 0.72, rim: 14,
+      radius: 16, saturation: 140, glow: 0, font: "system",
+      wallpaperPreset: "obsidian", canvasPreset: "none", wallpaperUrl: "",
+      videoUrl: "", wallpaperDim: 50, wallpaperBlur: 4,
+      globalReskin: false, hideClutter: true, excludedHosts: [],
       siteSkins: { twitch: true, youtube: true, discord: true, kick: true },
       perSiteCss: {}
     },
@@ -30,13 +30,13 @@ CHROME_SHIM = """<script>
     },
     updater: { enabled: false, repo: "p4inz-code/velvetglass", status: "Disabled (Preview)" },
     newtab: {
-      clock24h: false, showSeconds: false, clockSize: 76, greeting: "VelvetGlass Preview",
-      zenMode: false, searchEngine: "google", searchPlaceholder: "Search or enter URL...",
+      clock24h: false, showSeconds: false, clockSize: 72, greeting: "",
+      zenMode: false, searchEngine: "google", searchPlaceholder: "Search or enter URL",
       showClock: true, showSearch: true, showDock: true, showTimer: true,
       showNotes: true, showGoal: true, showAmbient: true, showShield: true,
       widgetOrder: ["timer", "notes", "goal", "ambient", "shield"],
       customCards: [],
-      goal: { title: "Stream Goal", current: 18, target: 50 },
+      goal: { title: "Session Goal", current: 12, target: 40 },
       shortcuts: [
         { name: "Twitch", url: "https://twitch.tv", icon: "TW" },
         { name: "YouTube", url: "https://youtube.com", icon: "YT" },

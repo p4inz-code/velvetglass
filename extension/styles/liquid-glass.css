@@ -1,90 +1,105 @@
-/* VelvetGlass — Apple Liquid Glass Purple Design Tokens */
-:root {
-  --vg-hue: 272;
-  --vg-blur: 22px;
-  --vg-opacity: 0.18;
-  --vg-rim: 0.34;
-  --vg-radius: 22px;
-  --vg-sat: 185%;
-  --vg-glow: 0.16;
-  --vg-bg-dim: 0.45;
+/* VelvetGlass — Neutral Frosted Dark & Light Design System */
+:root,
+html[data-theme="dark"] {
+  --vg-hue: 220;
+  --vg-blur: 20px;
+  --vg-opacity: 0.72;
+  --vg-rim: 0.14;
+  --vg-radius: 16px;
+  --vg-sat: 140%;
+  --vg-glow: 0;
+  --vg-bg-dim: 0.5;
   --vg-bg-blur: 4px;
-  --vg-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  --vg-accent: hsl(var(--vg-hue), 92%, 72%);
-  --vg-accent-deep: hsl(var(--vg-hue), 78%, 48%);
-  --vg-glass-bg: hsla(var(--vg-hue), 45%, 16%, var(--vg-opacity));
-  --vg-glass-bg-hover: hsla(var(--vg-hue), 50%, 22%, calc(var(--vg-opacity) + 0.08));
-  --vg-glass-border: rgba(255, 255, 255, 0.22);
-  --vg-glass-specular: inset 0 1px 0 rgba(255, 255, 255, var(--vg-rim)), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  --vg-glass-shadow: 0 18px 45px rgba(8, 4, 20, 0.52), 0 0 34px hsla(var(--vg-hue), 90%, 60%, var(--vg-glow));
-  --vg-text: #f6f3ff;
-  --vg-muted: #bfb4dc;
-  --vg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vg-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+
+  --vg-canvas: #0b0c10;
+  --vg-canvas-grad: radial-gradient(circle at 50% 0%, #161821 0%, #0b0c10 70%);
+  --vg-surface: rgba(20, 22, 28, var(--vg-opacity));
+  --vg-surface-elevated: rgba(28, 31, 40, 0.92);
+  --vg-surface-subtle: rgba(255, 255, 255, 0.045);
+  --vg-surface-hover: rgba(255, 255, 255, 0.08);
+  --vg-border: rgba(255, 255, 255, 0.09);
+  --vg-border-strong: rgba(255, 255, 255, 0.18);
+  --vg-specular: inset 0 1px 0 rgba(255, 255, 255, var(--vg-rim));
+  --vg-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+
+  --vg-text: #f3f4f6;
+  --vg-muted: #9ca3af;
+  --vg-accent: #e5e7eb;
+  --vg-accent-fg: #0b0c10;
+  --vg-danger: #ef4444;
+  --vg-success: #10b981;
+  --vg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="light"] {
+  --vg-canvas: #f4f5f7;
+  --vg-canvas-grad: radial-gradient(circle at 50% 0%, #ffffff 0%, #eef0f4 75%);
+  --vg-surface: rgba(255, 255, 255, 0.82);
+  --vg-surface-elevated: rgba(255, 255, 255, 0.96);
+  --vg-surface-subtle: rgba(15, 23, 42, 0.04);
+  --vg-surface-hover: rgba(15, 23, 42, 0.075);
+  --vg-border: rgba(15, 23, 42, 0.09);
+  --vg-border-strong: rgba(15, 23, 42, 0.18);
+  --vg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --vg-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+
+  --vg-text: #111318;
+  --vg-muted: #64748b;
+  --vg-accent: #111318;
+  --vg-accent-fg: #ffffff;
 }
 
 .vg-liquid-card {
-  background: linear-gradient(
-    145deg,
-    hsla(var(--vg-hue), 55%, 24%, calc(var(--vg-opacity) + 0.06)),
-    hsla(var(--vg-hue), 45%, 10%, var(--vg-opacity))
-  );
+  background: var(--vg-surface);
   backdrop-filter: blur(var(--vg-blur)) saturate(var(--vg-sat));
   -webkit-backdrop-filter: blur(var(--vg-blur)) saturate(var(--vg-sat));
-  border: 1px solid var(--vg-glass-border);
-  box-shadow: var(--vg-glass-specular), var(--vg-glass-shadow);
+  border: 1px solid var(--vg-border);
+  box-shadow: var(--vg-specular), var(--vg-shadow);
   border-radius: var(--vg-radius);
   color: var(--vg-text);
   font-family: var(--vg-font);
-  transition: transform 0.28s var(--vg-ease), box-shadow 0.28s var(--vg-ease), border-color 0.28s var(--vg-ease);
+  transition: transform 0.24s var(--vg-ease), box-shadow 0.24s var(--vg-ease), border-color 0.24s var(--vg-ease), background 0.24s var(--vg-ease);
 }
 
 .vg-liquid-pill {
-  background: hsla(var(--vg-hue), 45%, 20%, 0.42);
-  backdrop-filter: blur(16px) saturate(var(--vg-sat));
-  -webkit-backdrop-filter: blur(16px) saturate(var(--vg-sat));
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--vg-rim)), 0 8px 20px rgba(8, 4, 20, 0.35);
+  background: var(--vg-surface);
+  backdrop-filter: blur(14px) saturate(var(--vg-sat));
+  -webkit-backdrop-filter: blur(14px) saturate(var(--vg-sat));
+  border: 1px solid var(--vg-border);
+  box-shadow: var(--vg-specular), 0 4px 12px rgba(0, 0, 0, 0.08);
   border-radius: 999px;
   color: var(--vg-text);
   font-family: var(--vg-font);
+  transition: background 0.2s var(--vg-ease), border-color 0.2s var(--vg-ease), transform 0.18s var(--vg-ease);
 }
 
-/* Sleek Liquid Glass Scrollbars across New Tab, Popup & Side Panel */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.vg-liquid-pill:hover {
+  background: var(--vg-surface-hover);
+  border-color: var(--vg-border-strong);
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* Custom Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--vg-border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--vg-muted); }
 
-::-webkit-scrollbar-thumb {
-  background: hsla(var(--vg-hue), 75%, 65%, 0.35);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsla(var(--vg-hue), 85%, 72%, 0.65);
-}
-
-/* Apple-style Liquid Glass Toggle Switches */
-input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
+/* Custom Toggle Switch (Zero native checkbox appearance) */
+.vg-switch {
   position: relative;
-  width: 38px !important;
-  height: 22px !important;
+  width: 38px;
+  height: 22px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--vg-border-strong);
+  background: var(--vg-surface-subtle);
+  padding: 0;
   cursor: pointer;
   transition: background 0.22s var(--vg-ease), border-color 0.22s var(--vg-ease);
 }
 
-input[type="checkbox"]::after {
+.vg-switch::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -92,16 +107,144 @@ input[type="checkbox"]::after {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #f6f3ff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  transition: transform 0.22s var(--vg-ease);
+  background: var(--vg-muted);
+  transition: transform 0.22s var(--vg-ease), background 0.22s var(--vg-ease);
 }
 
-input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, var(--vg-accent), var(--vg-accent-deep));
-  border-color: rgba(255, 255, 255, 0.4);
+.vg-switch[aria-checked="true"] {
+  background: var(--vg-accent);
+  border-color: var(--vg-accent);
 }
 
-input[type="checkbox"]:checked::after {
+.vg-switch[aria-checked="true"]::after {
   transform: translateX(16px);
+  background: var(--vg-accent-fg);
+}
+
+/* Custom Slider (Zero native input[type=range]) */
+.vg-slider {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.vg-slider-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--vg-surface-hover);
+  overflow: hidden;
+}
+
+.vg-slider-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--vg-accent);
+  border-radius: 999px;
+}
+
+.vg-slider-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--vg-accent);
+  border: 2px solid var(--vg-canvas);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s var(--vg-ease);
+}
+
+.vg-slider:hover .vg-slider-thumb,
+.vg-slider.dragging .vg-slider-thumb {
+  transform: scale(1.18);
+}
+
+/* Custom Dropdown (Zero native <select>) */
+.vg-select {
+  position: relative;
+  font-family: var(--vg-font);
+}
+
+.vg-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--vg-border);
+  background: var(--vg-surface-subtle);
+  color: var(--vg-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s var(--vg-ease), background 0.2s var(--vg-ease);
+}
+
+.vg-select-trigger:hover {
+  background: var(--vg-surface-hover);
+  border-color: var(--vg-border-strong);
+}
+
+.vg-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 140px;
+  z-index: 60;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--vg-border-strong);
+  background: var(--vg-surface-elevated);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--vg-shadow);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  animation: vgDropIn 0.16s var(--vg-ease);
+}
+
+.vg-select.open .vg-select-menu {
+  display: flex;
+}
+
+.vg-select-opt {
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vg-text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vg-select-opt:hover,
+.vg-select-opt.active {
+  background: var(--vg-surface-hover);
+  font-weight: 600;
+}
+
+@keyframes vgDropIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* SaaS Entrance Animations */
+@keyframes vgFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.vg-anim-in {
+  animation: vgFadeUp 0.42s var(--vg-ease) both;
 }

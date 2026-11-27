@@ -1,25 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "VelvetGlass — Cosmic Purple Chrome Theme",
-  "version": "1.0.0",
-  "description": "Deep cosmic purple & violet-accented Chrome toolbar, tab strip, and omnibox theme designed to pair with the VelvetGlass extension.",
+  "name": "VelvetGlass — Obsidian Chrome Theme",
+  "version": "1.1.0",
+  "description": "Minimal obsidian dark Chrome toolbar, tab strip, and omnibox theme designed to pair with VelvetGlass.",
   "theme": {
     "colors": {
-      "frame": [16, 11, 28],
-      "frame_inactive": [12, 9, 21],
-      "toolbar": [27, 18, 46],
-      "tab_text": [243, 236, 255],
-      "tab_background_text": [176, 158, 212],
-      "tab_background_text_inactive": [140, 124, 175],
-      "bookmark_text": [226, 214, 250],
-      "omnibox_background": [18, 12, 32],
-      "omnibox_text": [245, 240, 255],
-      "ntp_background": [13, 9, 24],
-      "ntp_text": [243, 236, 255],
-      "button_background": [139, 92, 246]
-    },
-    "tints": {
-      "buttons": [0.76, 0.72, 0.78]
+      "frame": [11, 12, 16],
+      "frame_inactive": [9, 10, 14],
+      "toolbar": [18, 20, 26],
+      "tab_text": [243, 244, 246],
+      "tab_background_text": [156, 163, 175],
+      "tab_background_text_inactive": [115, 122, 134],
+      "bookmark_text": [229, 231, 235],
+      "omnibox_background": [14, 15, 20],
+      "omnibox_text": [243, 244, 246],
+      "ntp_background": [11, 12, 16],
+      "ntp_text": [243, 244, 246],
+      "button_background": [36, 39, 48]
     }
   }
 }

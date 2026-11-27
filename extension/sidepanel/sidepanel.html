@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,10 @@
 </head>
 <body>
   <header class="sp-head">
-    <h1>VelvetGlass</h1>
+    <div class="sp-brand">
+      <img src="../icons/logo.svg" alt="VelvetGlass" class="sp-logo" />
+      <h1>VelvetGlass</h1>
+    </div>
     <button id="sp-panic" class="vg-liquid-pill sp-panic-btn" type="button">Panic: OFF</button>
   </header>
 
@@ -25,14 +28,14 @@
 
     <section class="vg-liquid-card sp-card">
       <div class="sp-card-title">Notes</div>
-      <textarea id="sp-notes" class="sp-notes" placeholder="Broadcast notes..."></textarea>
+      <textarea id="sp-notes" class="sp-notes" placeholder="Workspace notes..."></textarea>
     </section>
 
     <section class="vg-liquid-card sp-card">
-      <div class="sp-card-title">Quick Surface &amp; Shield</div>
-      <label class="sp-toggle"><span>Stream-Safe Auto-Panic</span><input type="checkbox" id="sp-safe" /></label>
-      <label class="sp-toggle"><span>Privacy Blur</span><input type="checkbox" id="sp-blur" /></label>
-      <label class="sp-toggle"><span>Global Liquid Glass</span><input type="checkbox" id="sp-reskin" /></label>
+      <div class="sp-card-title">Surface &amp; Shield</div>
+      <div class="sp-toggle"><span>Stream-Safe Auto-Panic</span><button type="button" class="vg-switch" id="sp-safe"></button></div>
+      <div class="sp-toggle"><span>Privacy Blur</span><button type="button" class="vg-switch" id="sp-blur"></button></div>
+      <div class="sp-toggle"><span>Global Surface Reskin</span><button type="button" class="vg-switch" id="sp-reskin"></button></div>
     </section>
 
     <section class="vg-liquid-card sp-card">
@@ -41,6 +44,7 @@
     </section>
   </main>
 
+  <script src="../styles/controls.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>
