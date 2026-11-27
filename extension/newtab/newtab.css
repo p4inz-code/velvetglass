@@ -206,33 +206,61 @@ html, body {
 
 .search-go:hover { opacity: 0.9; transform: scale(0.98); }
 
-.dock { width: 100%; max-width: 680px; padding: 12px 14px; }
-.dock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.dock {
+  width: 100%;
+  max-width: 720px;
+  padding: 12px 14px;
+}
+
+.dock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 10px;
+}
 
 .dock-item {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 8px;
-  border-radius: 12px;
+  gap: 7px;
+  padding: 12px 8px 10px;
+  border-radius: 14px;
   text-decoration: none;
   color: var(--vg-text);
   background: var(--vg-surface-subtle);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.2s var(--vg-ease), background 0.2s var(--vg-ease), border-color 0.2s var(--vg-ease);
+  transition: transform 0.22s var(--vg-ease), background 0.22s var(--vg-ease), border-color 0.22s var(--vg-ease), box-shadow 0.22s var(--vg-ease);
 }
 
-.dock-item:hover { transform: translateY(-2px); background: var(--vg-surface-hover); border-color: var(--vg-border-strong); }
-
-.dock-monogram {
-  width: 34px; height: 34px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
-  background: var(--vg-surface-hover); border: 1px solid var(--vg-border); color: var(--vg-text);
+.dock-item:hover {
+  transform: translateY(-3px);
+  background: var(--vg-surface-hover);
+  border-color: var(--vg-border-strong);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
+
+.dock-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vg-surface-hover);
+  border: 1px solid var(--vg-border);
+  color: var(--vg-text);
+  transition: transform 0.22s var(--vg-ease), background 0.22s var(--vg-ease), color 0.22s var(--vg-ease), border-color 0.22s var(--vg-ease);
+}
+
+.dock-item:hover .dock-icon-box { transform: scale(1.06); }
+.dock-brand-youtube:hover .dock-icon-box { color: #ff4e45; border-color: rgba(255, 78, 69, 0.45); background: rgba(255, 78, 69, 0.12); }
+.dock-brand-twitch:hover .dock-icon-box { color: #a970ff; border-color: rgba(169, 112, 255, 0.45); background: rgba(169, 112, 255, 0.12); }
+.dock-brand-kick:hover .dock-icon-box { color: #53fc18; border-color: rgba(83, 252, 24, 0.4); background: rgba(83, 252, 24, 0.1); }
+.dock-brand-discord:hover .dock-icon-box { color: #7289da; border-color: rgba(114, 137, 218, 0.45); background: rgba(114, 137, 218, 0.12); }
+.dock-brand-github:hover .dock-icon-box { color: var(--vg-text); border-color: var(--vg-border-strong); }
+.dock-brand-x:hover .dock-icon-box { color: var(--vg-text); border-color: var(--vg-border-strong); }
 
 .dock-del {
   position: absolute; top: 4px; right: 5px; width: 16px; height: 16px; border-radius: 50%;

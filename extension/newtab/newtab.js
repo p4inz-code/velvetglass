@@ -192,23 +192,71 @@ function applyGlassVars(glass, nt) {
   syncCanvasFx(glass?.canvasPreset || "none", glass?.hue ?? 220);
 }
 
+const BRAND_SVGS = {
+  twitch: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4.2 2L2 5.6v14.8h5.2V22l2.8-1.6h3.8L22 13.8V2H4.2zm15.6 10.8l-3.4 3.4h-4l-2.6 2.6v-2.6H5.6V4h14.2v8.8zM15.4 7h1.8v5h-1.8V7zm-4.6 0h1.8v5h-1.8V7z"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`,
+  kick: `<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M4 3h5.2v6.6L14.8 3H21l-6.6 7.8L21.4 21h-6.2l-6-7.6V21H4V3z"/></svg>`,
+  discord: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9.1-.2 13.6.2 18.1a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-.9l.5-.4a14.2 14.2 0 0 0 12 0l.5.4a13 13 0 0 1-2 .9l1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.7zM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4z"/></svg>`,
+  github: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`
+};
+
+function getBrandKey(item) {
+  const s = `${item.name || ""} ${item.url || ""}`.toLowerCase();
+  if (s.includes("youtube")) return "youtube";
+  if (s.includes("twitch")) return "twitch";
+  if (s.includes("kick.com")) return "kick";
+  if (s.includes("discord")) return "discord";
+  if (s.includes("github")) return "github";
+  if (s.includes("x.com") || s.includes("twitter") || item.name?.trim().toLowerCase() === "x") return "x";
+  return "globe";
+}
+
+function safeHref(url) {
+  try {
+    const u = new URL(url);
+    return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "https://google.com";
+  } catch {
+    return "https://google.com";
+  }
+}
+
 function renderDock(shortcuts) {
   const grid = document.getElementById("dock-grid");
   grid.innerHTML = "";
   (shortcuts || []).forEach((item, idx) => {
+    const brand = getBrandKey(item);
     const a = document.createElement("a");
-    a.className = "dock-item"; a.href = item.url;
-    const mono = (item.icon || item.name?.slice(0, 2) || "VG").toUpperCase();
-    a.innerHTML = `<button class="dock-del" type="button" title="Remove">×</button><span class="dock-monogram">${mono}</span><span class="dock-label">${item.name}</span>`;
-    a.querySelector(".dock-del").addEventListener("click", async (e) => {
+    a.className = `dock-item dock-brand-${brand}`;
+    a.href = safeHref(item.url);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "dock-del";
+    delBtn.type = "button";
+    delBtn.title = "Remove";
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", async (e) => {
       e.preventDefault(); e.stopPropagation();
       await patchStorage("newtab", { shortcuts: (state.newtab.shortcuts || []).filter((_, i) => i !== idx) });
     });
+
+    const iconWrap = document.createElement("span");
+    iconWrap.className = "dock-icon-box";
+    iconWrap.innerHTML = BRAND_SVGS[brand] || BRAND_SVGS.globe;
+
+    const label = document.createElement("span");
+    label.className = "dock-label";
+    label.textContent = item.name || "Link";
+
+    a.append(delBtn, iconWrap, label);
     grid.appendChild(a);
   });
+
   const addBtn = document.createElement("button");
-  addBtn.type = "button"; addBtn.className = "dock-item";
-  addBtn.innerHTML = `<span class="dock-monogram">+</span><span class="dock-label">Add</span>`;
+  addBtn.type = "button";
+  addBtn.className = "dock-item dock-add-tile";
+  addBtn.innerHTML = `<span class="dock-icon-box"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span><span class="dock-label">Add</span>`;
   addBtn.addEventListener("click", () => {
     document.getElementById("shortcut-modal").classList.remove("hidden");
     document.getElementById("sc-name").focus();
