@@ -78,11 +78,11 @@ const DEFAULT_STATE = {
     settingsKey: "Home"
   },
   about: {
-    author: "P4inz Interactive Labs",
+    author: "Atharva Patil | P4inz (P4inz Interactive Labs)",
     github: "https://github.com/p4inz-code",
     repo: "https://github.com/p4inz-code/velvetglass",
     linkedin: "https://linkedin.com/in/p4inz-code",
-    website: "https://github.com/p4inz-code/velvetglass#readme"
+    website: "https://atharvapatil.tech"
   },
   updater: {
     enabled: false,

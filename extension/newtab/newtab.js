@@ -727,6 +727,12 @@ document.getElementById("ctrl-card-anim").addEventListener("vg:change", (e) => p
 document.getElementById("ctrl-vspeed").addEventListener("vg:change", (e) => patchStorage("glass", { videoSpeed: Number(e.detail.value) }));
 document.getElementById("ctrl-canvas").addEventListener("vg:change", (e) => patchStorage("glass", { canvasPreset: e.detail.value }));
 document.getElementById("ctrl-clickfx").addEventListener("vg:change", (e) => patchStorage("fx", { clickFx: e.detail.value }));
+const bindSlider = (id, section, key, scale = 1) => {
+  const el = document.getElementById(id);
+  el.addEventListener("vg:input", (e) => patchStorage(section, { [key]: e.detail.value / scale }));
+  el.addEventListener("vg:change", (e) => patchStorage(section, { [key]: e.detail.value / scale }));
+};
+
 document.getElementById("ctrl-cursor-style").addEventListener("vg:change", (e) => patchStorage("fx", { cursorStyle: e.detail.value }));
 document.getElementById("ctrl-cursor-scope").addEventListener("vg:change", (e) => patchStorage("fx", { cursorScope: e.detail.value }));
 bindSlider("ctrl-cursor-size", "fx", "cursorSize");
@@ -736,11 +742,6 @@ document.getElementById("kb-panic").addEventListener("vg:change", (e) => patchSt
 document.getElementById("kb-stream").addEventListener("vg:change", (e) => patchStorage("keybinds", { streamKey: e.detail.value }));
 document.getElementById("kb-settings").addEventListener("vg:change", (e) => patchStorage("keybinds", { settingsKey: e.detail.value }));
 
-const bindSlider = (id, section, key, scale = 1) => {
-  const el = document.getElementById(id);
-  el.addEventListener("vg:input", (e) => patchStorage(section, { [key]: e.detail.value / scale }));
-  el.addEventListener("vg:change", (e) => patchStorage(section, { [key]: e.detail.value / scale }));
-};
 bindSlider("ctrl-blur", "glass", "blur");
 bindSlider("ctrl-opacity", "glass", "opacity", 100);
 bindSlider("ctrl-rim", "glass", "rim");
