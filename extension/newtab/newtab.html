@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>New Tab — VelvetGlass</title>
   <link rel="stylesheet" href="../styles/liquid-glass.css" />
+  <link rel="stylesheet" href="../content/content.css" />
   <link rel="stylesheet" href="newtab.css" />
 </head>
 <body>
@@ -344,6 +345,20 @@
         <label>Click FX (All Tabs)</label>
         <div id="ctrl-clickfx" class="vg-select" data-value="ripple" data-options='[{"value":"ripple","label":"Subtle Ripple"},{"value":"spark","label":"Particle Spark"},{"value":"ring","label":"Minimal Ring"},{"value":"crosshair","label":"Crosshair Pulse"},{"value":"none","label":"Off"}]'></div>
       </div>
+      <div class="control">
+        <label>Custom Cursor Style</label>
+        <div id="ctrl-cursor-style" class="vg-select" data-value="default" data-options='[{"value":"default","label":"System Default"},{"value":"dot","label":"Precision Dot"},{"value":"ring","label":"Minimal Ring"},{"value":"crosshair","label":"Crosshair Reticle"},{"value":"custom","label":"Custom Image URL"}]'></div>
+      </div>
+      <div class="control">
+        <label>Cursor Size <span id="cursize-val">18px</span></label>
+        <div id="ctrl-cursor-size" class="vg-slider" data-min="10" data-max="36" data-value="18"></div>
+      </div>
+      <div class="control">
+        <label>Cursor Scope</label>
+        <div id="ctrl-cursor-scope" class="vg-select" data-value="all" data-options='[{"value":"all","label":"All Websites"},{"value":"pages","label":"Custom Pages Only"},{"value":"newtab","label":"New Tab Only"}]'></div>
+      </div>
+      <div class="control"><label>Custom Cursor Pages (comma-separated)</label><input type="text" id="ctrl-cursor-pages" class="text-input" placeholder="youtube.com, twitch.tv" /></div>
+      <div class="control"><label>Custom Cursor Image URL (.png/.svg)</label><input type="url" id="ctrl-cursor-img" class="text-input" placeholder="https://.../cursor.png" /></div>
       <div class="toggle-row"><span>Cursor Aura</span><button type="button" class="vg-switch" id="ctrl-cursorglow"></button></div>
       <div class="toggle-row"><span>UI Sound FX</span><button type="button" class="vg-switch" id="ctrl-soundfx"></button></div>
 
@@ -385,5 +400,6 @@
 
   <script src="../styles/controls.js"></script>
   <script src="newtab.js"></script>
+  <script src="../content/fx.js"></script>
 </body>
 </html>

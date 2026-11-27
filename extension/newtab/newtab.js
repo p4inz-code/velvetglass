@@ -403,6 +403,12 @@ function renderAll() {
   VGControls.setSelect(document.getElementById("ctrl-vspeed"), String(glass.videoSpeed || 1));
   VGControls.setSelect(document.getElementById("ctrl-canvas"), glass.canvasPreset || "none");
   VGControls.setSelect(document.getElementById("ctrl-clickfx"), fx.clickFx || "ripple");
+  VGControls.setSelect(document.getElementById("ctrl-cursor-style"), fx.cursorStyle || "default");
+  VGControls.setSelect(document.getElementById("ctrl-cursor-scope"), fx.cursorScope || "all");
+  VGControls.setSlider(document.getElementById("ctrl-cursor-size"), fx.cursorSize ?? 18);
+  document.getElementById("cursize-val").textContent = `${fx.cursorSize ?? 18}px`;
+  if (document.activeElement !== document.getElementById("ctrl-cursor-pages")) document.getElementById("ctrl-cursor-pages").value = (fx.cursorPages || []).join(", ");
+  if (document.activeElement !== document.getElementById("ctrl-cursor-img")) document.getElementById("ctrl-cursor-img").value = fx.cursorImageUrl || "";
   VGControls.setSelect(document.getElementById("kb-panic"), kb.panicKey || "Escape");
   VGControls.setSelect(document.getElementById("kb-stream"), kb.streamKey || "Insert");
   VGControls.setSelect(document.getElementById("kb-settings"), kb.settingsKey || "Home");
@@ -637,6 +643,11 @@ document.getElementById("ctrl-card-anim").addEventListener("vg:change", (e) => p
 document.getElementById("ctrl-vspeed").addEventListener("vg:change", (e) => patchStorage("glass", { videoSpeed: Number(e.detail.value) }));
 document.getElementById("ctrl-canvas").addEventListener("vg:change", (e) => patchStorage("glass", { canvasPreset: e.detail.value }));
 document.getElementById("ctrl-clickfx").addEventListener("vg:change", (e) => patchStorage("fx", { clickFx: e.detail.value }));
+document.getElementById("ctrl-cursor-style").addEventListener("vg:change", (e) => patchStorage("fx", { cursorStyle: e.detail.value }));
+document.getElementById("ctrl-cursor-scope").addEventListener("vg:change", (e) => patchStorage("fx", { cursorScope: e.detail.value }));
+bindSlider("ctrl-cursor-size", "fx", "cursorSize");
+document.getElementById("ctrl-cursor-pages").addEventListener("change", (e) => patchStorage("fx", { cursorPages: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) }));
+document.getElementById("ctrl-cursor-img").addEventListener("change", (e) => patchStorage("fx", { cursorImageUrl: e.target.value.trim() }));
 document.getElementById("kb-panic").addEventListener("vg:change", (e) => patchStorage("keybinds", { panicKey: e.detail.value }));
 document.getElementById("kb-stream").addEventListener("vg:change", (e) => patchStorage("keybinds", { streamKey: e.detail.value }));
 document.getElementById("kb-settings").addEventListener("vg:change", (e) => patchStorage("keybinds", { settingsKey: e.detail.value }));

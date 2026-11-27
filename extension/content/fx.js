@@ -1,6 +1,17 @@
 (() => {
-  let fxState = { clickFx: "ripple", cursorGlow: true, soundFx: false, soundVolume: 35 };
+  let fxState = {
+    clickFx: "ripple",
+    cursorGlow: true,
+    cursorStyle: "default",
+    cursorSize: 18,
+    cursorScope: "all",
+    cursorPages: [],
+    cursorImageUrl: "",
+    soundFx: false,
+    soundVolume: 35
+  };
   let glowEl = null;
+  let cursorEl = null;
   let audioCtx = null;
 
   function playGlassTap() {
@@ -55,6 +66,54 @@
     }
   }
 
+  function isCursorEnabledHere() {
+    const style = fxState.cursorStyle || "default";
+    if (style === "default") return false;
+    const scope = fxState.cursorScope || "all";
+    const isExtPage = location.protocol === "chrome-extension:";
+    if (scope === "newtab") return isExtPage;
+    if (scope === "pages") {
+      if (isExtPage) return true;
+      const host = location.hostname.toLowerCase();
+      const pages = Array.isArray(fxState.cursorPages) ? fxState.cursorPages : [];
+      return pages.some((p) => p && host.includes(String(p).toLowerCase().trim()));
+    }
+    return true;
+  }
+
+  function syncCursor() {
+    const root = document.documentElement;
+    const active = isCursorEnabledHere();
+    const style = fxState.cursorStyle || "default";
+    const size = Number(fxState.cursorSize || 18);
+
+    root.classList.remove("vg-custom-cursor");
+    root.style.removeProperty("--vg-cursor-img");
+
+    if (!active) {
+      if (cursorEl) { cursorEl.remove(); cursorEl = null; }
+      return;
+    }
+
+    if (style === "custom" && fxState.cursorImageUrl?.trim()) {
+      if (cursorEl) { cursorEl.remove(); cursorEl = null; }
+      root.style.setProperty("--vg-cursor-img", `url("${fxState.cursorImageUrl.trim()}") 8 8, auto`);
+      root.classList.add("vg-custom-cursor-img");
+      return;
+    }
+
+    root.classList.remove("vg-custom-cursor-img");
+    root.classList.add("vg-custom-cursor");
+
+    if (!cursorEl) {
+      cursorEl = document.createElement("div");
+      cursorEl.id = "vg-custom-cursor";
+      document.documentElement.appendChild(cursorEl);
+    }
+    cursorEl.className = `vg-cur-${style}`;
+    cursorEl.style.setProperty("--vg-cur-size", `${size}px`);
+  }
+
   function syncGlow() {
     if (fxState.cursorGlow) {
       if (!glowEl) {
@@ -71,28 +130,34 @@
   window.addEventListener("pointerdown", (e) => {
     spawnClickFx(e.clientX, e.clientY);
     playGlassTap();
+    if (cursorEl) cursorEl.classList.add("pressed");
+  }, { passive: true });
+
+  window.addEventListener("pointerup", () => {
+    if (cursorEl) cursorEl.classList.remove("pressed");
   }, { passive: true });
 
   window.addEventListener("pointermove", (e) => {
-    if (!glowEl) return;
-    glowEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    if (glowEl) glowEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    if (cursorEl) {
+      cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      const interactive = e.target?.closest?.("a, button, input, textarea, select, [role='button'], [role='switch']");
+      cursorEl.classList.toggle("hovering", Boolean(interactive));
+    }
   }, { passive: true });
 
+  const applyFx = (fx) => {
+    fxState = { ...fxState, ...(fx || {}) };
+    syncGlow();
+    syncCursor();
+  };
+
   if (window.VelvetGlass?.onStateChange) {
-    window.VelvetGlass.onStateChange((state) => {
-      fxState = { ...fxState, ...(state?.fx || {}) };
-      syncGlow();
-    });
+    window.VelvetGlass.onStateChange((state) => applyFx(state?.fx));
   } else {
-    chrome.storage.local.get("fx").then(({ fx }) => {
-      if (fx) fxState = { ...fxState, ...fx };
-      syncGlow();
-    });
+    chrome.storage.local.get("fx").then(({ fx }) => applyFx(fx));
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes.fx?.newValue) {
-        fxState = { ...fxState, ...changes.fx.newValue };
-        syncGlow();
-      }
+      if (area === "local" && changes.fx?.newValue) applyFx(changes.fx.newValue);
     });
   }
 })();

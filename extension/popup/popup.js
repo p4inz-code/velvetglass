@@ -89,6 +89,18 @@ async function loadState() {
     VGControls.setSwitch(el, state.modules?.[el.dataset.mod]);
   });
 
+  const curPages = Array.isArray(state.fx?.cursorPages) ? state.fx.cursorPages : [];
+  const curSiteBtn = document.getElementById("cursor-site-toggle");
+  if (activeHost) {
+    document.getElementById("cursor-site-label").textContent = activeHost;
+    curSiteBtn.disabled = false;
+    VGControls.setSwitch(curSiteBtn, curPages.includes(activeHost));
+  } else {
+    document.getElementById("cursor-site-label").textContent = "Internal / New Tab";
+    curSiteBtn.disabled = true;
+    VGControls.setSwitch(curSiteBtn, false);
+  }
+
   document.querySelectorAll("[data-skin]").forEach((el) => {
     VGControls.setSwitch(el, glass.siteSkins?.[el.dataset.skin]);
   });
@@ -169,6 +181,16 @@ document.querySelectorAll("[data-mod]").forEach((el) => {
     await chrome.storage.local.set({ modules });
     flash("Saved");
   });
+});
+
+document.getElementById("cursor-site-toggle").addEventListener("vg:change", async (e) => {
+  if (!activeHost) return;
+  const { fx } = await chrome.storage.local.get("fx");
+  const set = new Set(fx?.cursorPages || []);
+  if (e.detail.checked) set.add(activeHost);
+  else set.delete(activeHost);
+  await chrome.storage.local.set({ fx: { ...(fx || {}), cursorPages: Array.from(set) } });
+  flash(e.detail.checked ? "Cursor enabled here" : "Cursor removed");
 });
 
 document.querySelectorAll("[data-skin]").forEach((el) => {

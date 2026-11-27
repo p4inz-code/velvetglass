@@ -466,3 +466,73 @@ html.vg-yt-min-header #masthead-container {
   border-radius: 4px;
   animation: vgRipple 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Custom Cursor Engine */
+html.vg-custom-cursor,
+html.vg-custom-cursor * {
+  cursor: none !important;
+}
+
+html.vg-custom-cursor-img,
+html.vg-custom-cursor-img * {
+  cursor: var(--vg-cursor-img, auto) !important;
+}
+
+#vg-custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--vg-cur-size, 18px);
+  height: var(--vg-cur-size, 18px);
+  margin-left: calc(var(--vg-cur-size, 18px) / -2);
+  margin-top: calc(var(--vg-cur-size, 18px) / -2);
+  pointer-events: none;
+  z-index: 2147483647;
+  transform: translate3d(-200px, -200px, 0);
+  transition: width 0.14s ease, height 0.14s ease, margin 0.14s ease, opacity 0.14s ease;
+}
+
+#vg-custom-cursor.vg-cur-dot {
+  border-radius: 50%;
+  background: var(--vg-accent, #e5e7eb);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+#vg-custom-cursor.vg-cur-ring {
+  border-radius: 50%;
+  border: 2px solid var(--vg-accent, #e5e7eb);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(2px);
+}
+
+#vg-custom-cursor.vg-cur-crosshair {
+  border-radius: 4px;
+  border: 1.5px solid var(--vg-accent, #e5e7eb);
+  background: transparent;
+}
+
+#vg-custom-cursor.vg-cur-crosshair::after {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--vg-accent, #e5e7eb);
+}
+
+#vg-custom-cursor.hovering {
+  width: calc(var(--vg-cur-size, 18px) * 1.45);
+  height: calc(var(--vg-cur-size, 18px) * 1.45);
+  margin-left: calc(var(--vg-cur-size, 18px) * -0.725);
+  margin-top: calc(var(--vg-cur-size, 18px) * -0.725);
+  opacity: 0.85;
+}
+
+#vg-custom-cursor.pressed {
+  width: calc(var(--vg-cur-size, 18px) * 0.78);
+  height: calc(var(--vg-cur-size, 18px) * 0.78);
+  margin-left: calc(var(--vg-cur-size, 18px) * -0.39);
+  margin-top: calc(var(--vg-cur-size, 18px) * -0.39);
+}

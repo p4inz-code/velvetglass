@@ -45,6 +45,11 @@ const DEFAULT_STATE = {
   fx: {
     clickFx: "ripple",
     cursorGlow: true,
+    cursorStyle: "default",
+    cursorSize: 18,
+    cursorScope: "all",
+    cursorPages: [],
+    cursorImageUrl: "",
     soundFx: false,
     soundVolume: 35
   },
