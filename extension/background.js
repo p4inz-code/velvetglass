@@ -104,6 +104,8 @@ const DEFAULT_STATE = {
     searchWidth: "standard",
     gridCols: "auto",
     cardDensity: "standard",
+    layoutMode: "grid",
+    cardPositions: {},
     showClock: true,
     showSearch: true,
     showDock: true,
@@ -125,13 +127,14 @@ const DEFAULT_STATE = {
     ]
   },
   widgets: {
-    timer: { x: 24, y: 24, elapsedSec: 0, running: false },
+    timer: { x: 24, y: 24, elapsedSec: 0, running: false, mode: "stopwatch", targetSec: 1500 },
     notes: {
       x: 24,
       y: 165,
       text: "- Audio & mic check\n- Stream-Safe active\n- Ready to broadcast"
     }
-  }
+  },
+  profiles: {}
 };
 
 function mergeDefaults(target, defaults) {

@@ -23,10 +23,14 @@ const DENSITY_MAP = {
 };
 
 const PRESETS = {
-  obsidian: { appearance: "dark", hue: 220, tint: 10, blur: 20, opacity: 0.72, rim: 14, radius: 16 },
-  porcelain: { appearance: "light", hue: 220, tint: 8, blur: 20, opacity: 0.82, rim: 90, radius: 16 },
-  slate: { appearance: "dark", hue: 214, tint: 28, blur: 24, opacity: 0.64, rim: 22, radius: 12 },
-  violet: { appearance: "dark", hue: 272, tint: 46, blur: 24, opacity: 0.52, rim: 28, radius: 20 }
+  obsidian: { hue: 220, tint: 8, blur: 20, opacity: 0.76, rim: 14, radius: 16 },
+  slate: { hue: 214, tint: 28, blur: 24, opacity: 0.68, rim: 20, radius: 14 },
+  ocean: { hue: 198, tint: 46, blur: 22, opacity: 0.64, rim: 24, radius: 18 },
+  violet: { hue: 272, tint: 48, blur: 24, opacity: 0.60, rim: 26, radius: 18 },
+  emerald: { hue: 156, tint: 42, blur: 22, opacity: 0.64, rim: 22, radius: 16 },
+  amber: { hue: 34, tint: 48, blur: 20, opacity: 0.66, rim: 22, radius: 16 },
+  rose: { hue: 342, tint: 46, blur: 22, opacity: 0.64, rim: 24, radius: 18 },
+  mono: { hue: 0, tint: 0, blur: 18, opacity: 0.80, rim: 12, radius: 10 }
 };
 
 let state = null;
@@ -226,11 +230,25 @@ function safeHref(url) {
 function renderDock(shortcuts) {
   const grid = document.getElementById("dock-grid");
   grid.innerHTML = "";
+  let dragIdx = null;
   (shortcuts || []).forEach((item, idx) => {
     const brand = getBrandKey(item);
     const a = document.createElement("a");
     a.className = `dock-item dock-brand-${brand}`;
     a.href = safeHref(item.url);
+    a.draggable = true;
+
+    a.addEventListener("dragstart", () => { dragIdx = idx; a.style.opacity = "0.45"; });
+    a.addEventListener("dragend", () => { dragIdx = null; a.style.opacity = "1"; });
+    a.addEventListener("dragover", (e) => e.preventDefault());
+    a.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      if (dragIdx === null || dragIdx === idx) return;
+      const arr = [...(state.newtab.shortcuts || [])];
+      const [moved] = arr.splice(dragIdx, 1);
+      arr.splice(idx, 0, moved);
+      await patchStorage("newtab", { shortcuts: arr });
+    });
 
     const delBtn = document.createElement("button");
     delBtn.className = "dock-del";
@@ -270,7 +288,11 @@ const widgetsGrid = document.getElementById("widgets-grid");
 function wireCardDrag(card) {
   if (card.dataset.dragBound) return;
   card.dataset.dragBound = "1";
-  card.addEventListener("dragstart", () => { draggedCard = card; card.classList.add("dragging"); });
+
+  card.addEventListener("dragstart", (e) => {
+    if (state?.newtab?.layoutMode === "freeform") { e.preventDefault(); return; }
+    draggedCard = card; card.classList.add("dragging");
+  });
   card.addEventListener("dragend", async () => {
     card.classList.remove("dragging"); draggedCard = null;
     const order = Array.from(widgetsGrid.querySelectorAll(".widget-card")).map((c) => c.dataset.widget);
@@ -283,8 +305,38 @@ function wireCardDrag(card) {
     const after = e.clientY > rect.top + rect.height / 2 || e.clientX > rect.left + rect.width / 2;
     widgetsGrid.insertBefore(draggedCard, after ? card.nextSibling : card);
   });
+
+  // Freeform anywhere-drag via card header
+  const head = card.querySelector(".widget-head");
+  head?.addEventListener("pointerdown", (e) => {
+    if (state?.newtab?.layoutMode !== "freeform" || e.target.closest("button")) return;
+    e.preventDefault();
+    const rect = card.getBoundingClientRect();
+    const startX = e.clientX, startY = e.clientY;
+    const origX = rect.left, origY = rect.top;
+
+    const onMove = (ev) => {
+      card.style.left = `${Math.max(8, origX + (ev.clientX - startX))}px`;
+      card.style.top = `${Math.max(8, origY + (ev.clientY - startY))}px`;
+    };
+    const onUp = async () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      const pos = { ...(state?.newtab?.cardPositions || {}), [card.dataset.widget]: { x: parseInt(card.style.left, 10), y: parseInt(card.style.top, 10) } };
+      await patchStorage("newtab", { cardPositions: pos });
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
 }
 widgetsGrid.querySelectorAll(".widget-card").forEach(wireCardDrag);
+
+document.querySelectorAll("[data-hide-card]").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    patchStorage("newtab", { [btn.dataset.hideCard]: false });
+  });
+});
 
 function renderCustomCards(cards) {
   widgetsGrid.querySelectorAll(".custom-card-el").forEach((el) => el.remove());
@@ -367,6 +419,19 @@ function renderAll() {
 
   renderCustomCards(nt.customCards);
   (nt.widgetOrder || []).forEach((key) => { const c = widgetsGrid.querySelector(`[data-widget="${key}"]`); if (c) widgetsGrid.appendChild(c); });
+  const isFree = nt.layoutMode === "freeform";
+  widgetsGrid.classList.toggle("freeform", isFree);
+  widgetsGrid.querySelectorAll(".widget-card").forEach((c, idx) => {
+    c.draggable = !isFree;
+    if (isFree) {
+      const p = nt.cardPositions?.[c.dataset.widget] || { x: 48 + (idx % 3) * 310, y: 340 + Math.floor(idx / 3) * 210 };
+      c.style.left = `${p.x}px`;
+      c.style.top = `${p.y}px`;
+    } else {
+      c.style.left = "";
+      c.style.top = "";
+    }
+  });
   renderDock(nt.shortcuts);
 
   const railStream = document.getElementById("rail-stream-btn");
@@ -397,6 +462,7 @@ function renderAll() {
   VGControls.setSelect(document.getElementById("ctrl-font"), glass.font || "system");
   VGControls.setSelect(document.getElementById("ctrl-weight"), String(glass.fontWeight || "500"));
   VGControls.setSelect(document.getElementById("ctrl-tracking"), glass.letterSpacing || "normal");
+  VGControls.setSelect(document.getElementById("ctrl-layout-mode"), nt.layoutMode || "grid");
   VGControls.setSelect(document.getElementById("ctrl-grid-cols"), nt.gridCols || "auto");
   VGControls.setSelect(document.getElementById("ctrl-density"), nt.cardDensity || "standard");
   VGControls.setSelect(document.getElementById("ctrl-card-anim"), glass.cardAnim || "fade");
@@ -413,14 +479,23 @@ function renderAll() {
   VGControls.setSelect(document.getElementById("kb-stream"), kb.streamKey || "Insert");
   VGControls.setSelect(document.getElementById("kb-settings"), kb.settingsKey || "Home");
 
-  const t = state.widgets?.timer || { elapsedSec: 0, running: false };
-  document.getElementById("nt-timer-val").textContent = formatTimer(t.elapsedSec || 0);
+  const t = state.widgets?.timer || { elapsedSec: 0, running: false, mode: "stopwatch", targetSec: 1500 };
+  const isCountdown = t.mode === "pomo" || t.mode === "break";
+  const displaySec = isCountdown ? Math.max(0, (t.targetSec || 1500) - (t.elapsedSec || 0)) : (t.elapsedSec || 0);
+  document.getElementById("nt-timer-mode-badge").textContent = t.mode === "pomo" ? "Pomodoro" : t.mode === "break" ? "Break" : "Stopwatch";
+  document.getElementById("nt-timer-val").textContent = formatTimer(displaySec);
   document.getElementById("nt-timer-toggle").textContent = t.running ? "Pause" : "Start";
   if (timerTick) clearInterval(timerTick);
   if (t.running) {
     timerTick = setInterval(async () => {
       const { widgets } = await chrome.storage.local.get("widgets");
-      if (widgets?.timer?.running) { widgets.timer.elapsedSec = (widgets.timer.elapsedSec || 0) + 1; await chrome.storage.local.set({ widgets }); }
+      if (widgets?.timer?.running) {
+        widgets.timer.elapsedSec = (widgets.timer.elapsedSec || 0) + 1;
+        if ((widgets.timer.mode === "pomo" || widgets.timer.mode === "break") && widgets.timer.elapsedSec >= (widgets.timer.targetSec || 1500)) {
+          widgets.timer.running = false;
+        }
+        await chrome.storage.local.set({ widgets });
+      }
     }, 1000);
   }
 
@@ -587,6 +662,14 @@ document.getElementById("nt-timer-reset").addEventListener("click", async () => 
   const { widgets } = await chrome.storage.local.get("widgets");
   widgets.timer.running = false; widgets.timer.elapsedSec = 0; await chrome.storage.local.set({ widgets });
 });
+const setTimerMode = async (mode, targetSec) => {
+  const { widgets } = await chrome.storage.local.get("widgets");
+  widgets.timer = { ...(widgets.timer || {}), mode, targetSec, elapsedSec: 0, running: false };
+  await chrome.storage.local.set({ widgets });
+};
+document.getElementById("mode-stopwatch").addEventListener("click", () => setTimerMode("stopwatch", 0));
+document.getElementById("mode-pomo").addEventListener("click", () => setTimerMode("pomo", 1500));
+document.getElementById("mode-break").addEventListener("click", () => setTimerMode("break", 300));
 
 let notesSaveTimer = null;
 document.getElementById("nt-notes-input").addEventListener("input", (e) => {
@@ -637,6 +720,7 @@ document.getElementById("ctrl-search-width").addEventListener("vg:change", (e) =
 document.getElementById("ctrl-font").addEventListener("vg:change", (e) => patchStorage("glass", { font: e.detail.value }));
 document.getElementById("ctrl-weight").addEventListener("vg:change", (e) => patchStorage("glass", { fontWeight: e.detail.value }));
 document.getElementById("ctrl-tracking").addEventListener("vg:change", (e) => patchStorage("glass", { letterSpacing: e.detail.value }));
+document.getElementById("ctrl-layout-mode").addEventListener("vg:change", (e) => patchStorage("newtab", { layoutMode: e.detail.value }));
 document.getElementById("ctrl-grid-cols").addEventListener("vg:change", (e) => patchStorage("newtab", { gridCols: e.detail.value }));
 document.getElementById("ctrl-density").addEventListener("vg:change", (e) => patchStorage("newtab", { cardDensity: e.detail.value }));
 document.getElementById("ctrl-card-anim").addEventListener("vg:change", (e) => patchStorage("glass", { cardAnim: e.detail.value }));
@@ -706,6 +790,24 @@ document.getElementById("ctrl-check-updates").addEventListener("click", async ()
   if (!granted) return;
   await patchStorage("updater", { enabled: true, repo, status: "Checking..." });
   chrome.runtime.sendMessage({ type: "CHECK_UPDATES" });
+});
+
+document.querySelectorAll("[data-save-slot]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const slot = btn.dataset.saveSlot;
+    const snap = { glass: state.glass, newtab: state.newtab, fx: state.fx };
+    await patchStorage("profiles", { [slot]: structuredClone(snap) });
+    btn.textContent = "Saved";
+    setTimeout(() => (btn.textContent = "Save"), 900);
+  });
+});
+document.querySelectorAll("[data-load-slot]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const slot = btn.dataset.loadSlot;
+    const p = state?.profiles?.[slot];
+    if (!p) { btn.textContent = "Empty"; setTimeout(() => (btn.textContent = "Load"), 900); return; }
+    await chrome.storage.local.set({ glass: p.glass, newtab: p.newtab, fx: p.fx });
+  });
 });
 
 document.getElementById("export-profile").addEventListener("click", async () => {

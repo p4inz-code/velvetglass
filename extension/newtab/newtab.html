@@ -141,8 +141,13 @@
     <!-- Draggable Modular Widgets Grid -->
     <section class="widgets-grid vg-anim-in" id="widgets-grid" style="animation-delay: 130ms">
       <article class="vg-liquid-card widget-card" id="card-timer" data-widget="timer" draggable="true">
-        <div class="widget-head"><span>Session Timer</span><span class="badge">Synced</span></div>
+        <div class="widget-head"><span>Session Timer</span><div><span class="badge" id="nt-timer-mode-badge">Stopwatch</span><button class="card-remove" data-hide-card="showTimer" type="button" title="Remove">×</button></div></div>
         <div class="timer-readout" id="nt-timer-val">00:00:00</div>
+        <div class="btn-row">
+          <button class="glass-btn small" id="mode-stopwatch" type="button">Timer</button>
+          <button class="glass-btn small" id="mode-pomo" type="button">25m</button>
+          <button class="glass-btn small" id="mode-break" type="button">5m</button>
+        </div>
         <div class="btn-row">
           <button class="glass-btn" id="nt-timer-toggle" type="button">Start</button>
           <button class="glass-btn" id="nt-timer-reset" type="button">Reset</button>
@@ -150,12 +155,12 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-notes" data-widget="notes" draggable="true">
-        <div class="widget-head"><span>Notes</span><span class="badge">Auto-saved</span></div>
+        <div class="widget-head"><span>Notes</span><div><span class="badge">Auto-saved</span><button class="card-remove" data-hide-card="showNotes" type="button" title="Remove">×</button></div></div>
         <textarea id="nt-notes-input" class="notes-box" placeholder="Workspace notes..."></textarea>
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-goal" data-widget="goal" draggable="true">
-        <div class="widget-head"><span id="goal-title-label">Session Goal</span><span class="badge" id="goal-count-badge">12 / 40</span></div>
+        <div class="widget-head"><span id="goal-title-label">Session Goal</span><div><span class="badge" id="goal-count-badge">12 / 40</span><button class="card-remove" data-hide-card="showGoal" type="button" title="Remove">×</button></div></div>
         <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
         <div class="goal-inputs">
           <input id="goal-title-in" type="text" class="mini-input" placeholder="Goal title" />
@@ -168,7 +173,7 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-ambient" data-widget="ambient" draggable="true">
-        <div class="widget-head"><span>Ambient Audio</span><span class="badge" id="ambient-status">Muted</span></div>
+        <div class="widget-head"><span>Ambient Audio</span><div><span class="badge" id="ambient-status">Muted</span><button class="card-remove" data-hide-card="showAmbient" type="button" title="Remove">×</button></div></div>
         <div class="control">
           <label>Soft Rain <span id="rain-val">0%</span></label>
           <div id="amb-rain" class="vg-slider" data-min="0" data-max="100" data-value="0"></div>
@@ -180,7 +185,7 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-shield" data-widget="shield" draggable="true">
-        <div class="widget-head"><span>Privacy &amp; Surface</span><span class="badge">Live</span></div>
+        <div class="widget-head"><span>Privacy &amp; Surface</span><div><span class="badge">Live</span><button class="card-remove" data-hide-card="showShield" type="button" title="Remove">×</button></div></div>
         <div class="toggle-list">
           <div class="toggle-row"><span>Stream-Safe Auto-Panic</span><button type="button" class="vg-switch" id="nt-stream-safe"></button></div>
           <div class="toggle-row"><span>Privacy Blur (Emails, IPs, Keys)</span><button type="button" class="vg-switch" id="nt-privacy-blur"></button></div>
@@ -205,12 +210,16 @@
       </div>
 
       <div class="control">
-        <label>Preset</label>
+        <label>Color Preset (Works in Dark &amp; Light)</label>
         <div class="preset-grid">
-          <button class="glass-btn small" data-preset="obsidian" type="button">Obsidian</button>
-          <button class="glass-btn small" data-preset="porcelain" type="button">Porcelain</button>
+          <button class="glass-btn small" data-preset="obsidian" type="button">Neutral</button>
           <button class="glass-btn small" data-preset="slate" type="button">Slate</button>
+          <button class="glass-btn small" data-preset="ocean" type="button">Ocean</button>
           <button class="glass-btn small" data-preset="violet" type="button">Violet</button>
+          <button class="glass-btn small" data-preset="emerald" type="button">Emerald</button>
+          <button class="glass-btn small" data-preset="amber" type="button">Amber</button>
+          <button class="glass-btn small" data-preset="rose" type="button">Rose</button>
+          <button class="glass-btn small" data-preset="mono" type="button">Mono</button>
         </div>
       </div>
 
@@ -272,6 +281,11 @@
       <div class="control">
         <label>Letter Spacing</label>
         <div id="ctrl-tracking" class="vg-select" data-value="normal" data-options='[{"value":"tight","label":"Tight (-0.02em)"},{"value":"normal","label":"Normal (0em)"},{"value":"wide","label":"Wide (0.03em)"}]'></div>
+      </div>
+
+      <div class="control">
+        <label>Layout Mode</label>
+        <div id="ctrl-layout-mode" class="vg-select" data-value="grid" data-options='[{"value":"grid","label":"Grid (Snap & Reorder)"},{"value":"freeform","label":"Freeform (Move Anywhere)"}]'></div>
       </div>
 
       <div class="control">
@@ -383,6 +397,17 @@
         <input type="text" id="ctrl-updater-repo" class="text-input" placeholder="owner/repo" />
         <button class="glass-btn" id="ctrl-check-updates" type="button">Check Updates</button>
         <span class="updater-status" id="ctrl-updater-status">Disabled</span>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="control">
+        <label>Workspace Profiles (Save / Load)</label>
+        <div class="profile-slots">
+          <div class="slot-row"><span>Focus</span><div class="btn-row"><button class="glass-btn small" data-save-slot="focus" type="button">Save</button><button class="glass-btn small" data-load-slot="focus" type="button">Load</button></div></div>
+          <div class="slot-row"><span>Stream</span><div class="btn-row"><button class="glass-btn small" data-save-slot="stream" type="button">Save</button><button class="glass-btn small" data-load-slot="stream" type="button">Load</button></div></div>
+          <div class="slot-row"><span>Chill</span><div class="btn-row"><button class="glass-btn small" data-save-slot="chill" type="button">Save</button><button class="glass-btn small" data-load-slot="chill" type="button">Load</button></div></div>
+        </div>
       </div>
 
       <hr class="sep" />
