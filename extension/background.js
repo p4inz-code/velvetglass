@@ -70,7 +70,7 @@ const DEFAULT_STATE = {
   keybinds: {
     panicKey: "Escape",
     streamKey: "Insert",
-    settingsKey: "F2"
+    settingsKey: "Home"
   },
   about: {
     author: "P4inz Interactive Labs",

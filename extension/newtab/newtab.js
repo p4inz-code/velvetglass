@@ -404,7 +404,7 @@ function renderAll() {
   VGControls.setSelect(document.getElementById("ctrl-clickfx"), fx.clickFx || "ripple");
   VGControls.setSelect(document.getElementById("kb-panic"), kb.panicKey || "Escape");
   VGControls.setSelect(document.getElementById("kb-stream"), kb.streamKey || "Insert");
-  VGControls.setSelect(document.getElementById("kb-settings"), kb.settingsKey || "F2");
+  VGControls.setSelect(document.getElementById("kb-settings"), kb.settingsKey || "Home");
 
   const t = state.widgets?.timer || { elapsedSec: 0, running: false };
   document.getElementById("nt-timer-val").textContent = formatTimer(t.elapsedSec || 0);
@@ -504,7 +504,7 @@ document.getElementById("check-health-btn").addEventListener("click", runHealthC
 window.addEventListener("keydown", (e) => {
   const tag = document.activeElement?.tagName;
   const typing = tag === "INPUT" || tag === "TEXTAREA";
-  const kb = state?.keybinds || { panicKey: "Escape", streamKey: "Insert", settingsKey: "F2" };
+  const kb = state?.keybinds || { panicKey: "Escape", streamKey: "Insert", settingsKey: "Home" };
 
   if (e.key === "Escape") {
     const drawer = document.getElementById("customizer-drawer");
