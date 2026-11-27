@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetGlass Side Panel</title>
+  <link rel="stylesheet" href="../styles/liquid-glass.css" />
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="sp-head">
+    <h1>VelvetGlass</h1>
+    <button id="sp-panic" class="vg-liquid-pill sp-panic-btn" type="button">Panic: OFF</button>
+  </header>
+
+  <main class="sp-body">
+    <section class="vg-liquid-card sp-card">
+      <div class="sp-card-title">Session Timer</div>
+      <div class="sp-timer" id="sp-timer-val">00:00:00</div>
+      <div class="sp-row">
+        <button class="sp-btn" id="sp-timer-toggle" type="button">Start</button>
+        <button class="sp-btn" id="sp-timer-reset" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section class="vg-liquid-card sp-card">
+      <div class="sp-card-title">Notes</div>
+      <textarea id="sp-notes" class="sp-notes" placeholder="Broadcast notes..."></textarea>
+    </section>
+
+    <section class="vg-liquid-card sp-card">
+      <div class="sp-card-title">Quick Surface &amp; Shield</div>
+      <label class="sp-toggle"><span>Stream-Safe Auto-Panic</span><input type="checkbox" id="sp-safe" /></label>
+      <label class="sp-toggle"><span>Privacy Blur</span><input type="checkbox" id="sp-blur" /></label>
+      <label class="sp-toggle"><span>Global Liquid Glass</span><input type="checkbox" id="sp-reskin" /></label>
+    </section>
+
+    <section class="vg-liquid-card sp-card">
+      <div class="sp-card-title">Open Tabs</div>
+      <div id="sp-tabs-list" class="sp-tabs-list"></div>
+    </section>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

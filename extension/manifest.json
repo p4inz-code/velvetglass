@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "VelvetGlass",
+  "version": "1.1.0",
+  "description": "Liquid-glass customization suite, unlimited modular New Tab workspace, Side Panel, Command Palette, and live privacy shield for Chrome.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "sidePanel",
+    "alarms"
+  ],
+  "optional_host_permissions": [
+    "https://api.github.com/*"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab/newtab.html"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "VelvetGlass",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-panic": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
+      "description": "Toggle VelvetGlass Panic Veil"
+    },
+    "toggle-palette": {
+      "suggested_key": {
+        "default": "Alt+Shift+K",
+        "mac": "Alt+Shift+K"
+      },
+      "description": "Open VelvetGlass Command Palette & Tab Switcher"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["styles/liquid-glass.css", "content/content.css"],
+      "js": [
+        "content/core.js",
+        "content/global_glass.js",
+        "content/privacy_blur.js",
+        "content/link_shield.js",
+        "content/widgets.js",
+        "content/fx.js",
+        "content/palette.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

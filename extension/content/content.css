@@ -1,0 +1,420 @@
+/* VelvetGlass — Content Styles (Global Glass, Scrollbars, Security & Floating Widgets) */
+
+/* Custom Purple Liquid Glass Scrollbars */
+html.vg-scrollbars ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+html.vg-scrollbars ::-webkit-scrollbar-track {
+  background: hsla(var(--vg-hue), 40%, 8%, 0.7);
+}
+
+html.vg-scrollbars ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, hsla(var(--vg-hue), 90%, 70%, 0.65), hsla(var(--vg-hue), 78%, 48%, 0.75));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html.vg-scrollbars ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, hsla(var(--vg-hue), 95%, 76%, 0.9), hsla(var(--vg-hue), 85%, 55%, 0.95));
+  background-clip: padding-box;
+}
+
+/* Global Website Purple Liquid Glass Reskin (non-destructive, per-site toggleable) */
+html.vg-global-reskin {
+  color-scheme: dark;
+  accent-color: var(--vg-accent);
+}
+
+html.vg-global-reskin body {
+  background-color: hsl(var(--vg-hue), 38%, 7%) !important;
+  color: #f4efff;
+}
+
+html.vg-global-reskin ::selection {
+  background: hsla(var(--vg-hue), 90%, 65%, 0.42);
+  color: #ffffff;
+}
+
+html.vg-global-reskin header,
+html.vg-global-reskin nav,
+html.vg-global-reskin aside,
+html.vg-global-reskin [role="dialog"],
+html.vg-global-reskin [class*="modal" i],
+html.vg-global-reskin [class*="popover" i] {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Privacy Blur */
+.vg-blur {
+  filter: blur(7px) !important;
+  background: hsla(var(--vg-hue), 45%, 18%, 0.45);
+  border-radius: 5px;
+  padding: 0 4px;
+  transition: filter 0.16s ease;
+  user-select: none;
+}
+
+html.vg-alt-peek .vg-blur:hover {
+  filter: blur(0px) !important;
+}
+
+html.vg-blur-discord-dms [aria-label*="Direct Messages" i],
+html.vg-blur-discord-dms [class*="privateChannels"] {
+  filter: blur(8px) !important;
+  transition: filter 0.16s ease;
+}
+
+/* Apple Liquid Glass Panic Overlay */
+#vg-panic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: radial-gradient(circle at 30% 25%, hsla(var(--vg-hue), 70%, 16%, 0.88), rgba(6, 3, 14, 0.94));
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #f6f3ff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+
+#vg-panic-overlay .vg-panic-pill {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fecaca;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#vg-panic-overlay h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+#vg-panic-overlay p {
+  margin: 0;
+  color: #c4b5fd;
+  font-size: 14px;
+}
+
+#vg-panic-unblur {
+  margin-top: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, hsla(var(--vg-hue), 90%, 66%, 0.45), hsla(var(--vg-hue), 80%, 45%, 0.55));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(10, 4, 24, 0.45);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Scam & Phishing Link Shield */
+.vg-link-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.4;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.vg-link-warn.vg-risk-high {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+.vg-link-warn.vg-risk-med {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+/* Floating Liquid Glass Widgets */
+.vg-widget {
+  position: fixed;
+  z-index: 2147483640;
+  min-width: 205px;
+  border-radius: 18px;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+
+.vg-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: grab;
+  user-select: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vg-accent);
+}
+
+.vg-widget-header:active {
+  cursor: grabbing;
+}
+
+.vg-widget-body {
+  padding: 12px;
+}
+
+.vg-timer-display {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  margin-bottom: 9px;
+}
+
+.vg-btn-row {
+  display: flex;
+  gap: 7px;
+}
+
+.vg-btn {
+  flex: 1;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6f3ff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vg-btn:hover {
+  border-color: var(--vg-accent);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.vg-notes-area {
+  width: 215px;
+  min-height: 90px;
+  resize: both;
+  background: rgba(8, 4, 18, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 8px;
+  color: #f6f3ff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  outline: none;
+}
+
+/* Platform-Specific Apple Liquid Glass Skins */
+html.vg-skin-twitch .top-nav__menu,
+html.vg-skin-twitch .chat-room__content,
+html.vg-skin-twitch .side-nav__overlay-wrapper {
+  background: hsla(var(--vg-hue), 45%, 10%, 0.72) !important;
+  backdrop-filter: blur(var(--vg-blur)) saturate(180%) !important;
+}
+
+html.vg-skin-youtube #masthead-container,
+html.vg-skin-youtube ytd-mini-guide-renderer,
+html.vg-skin-youtube yt-live-chat-renderer {
+  background: hsla(var(--vg-hue), 42%, 10%, 0.74) !important;
+  backdrop-filter: blur(var(--vg-blur)) saturate(180%) !important;
+}
+
+html.vg-skin-discord [class*="sidebar_"],
+html.vg-skin-discord [class*="chat_"] {
+  background: hsla(var(--vg-hue), 38%, 9%, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+}
+
+html.vg-skin-kick nav,
+html.vg-skin-kick [class*="chat-"] {
+  background: hsla(var(--vg-hue), 42%, 10%, 0.76) !important;
+  backdrop-filter: blur(var(--vg-blur)) saturate(180%) !important;
+}
+
+/* Clutter Remover */
+html.vg-hide-clutter.vg-skin-youtube ytd-browse[page-subtype="home"] #contents,
+html.vg-hide-clutter.vg-skin-youtube #secondary-inner #related,
+html.vg-hide-clutter.vg-skin-twitch [data-a-target="side-nav-bar"] {
+  display: none !important;
+}
+
+/* Click FX & Cursor Glow */
+#vg-cursor-glow {
+  position: fixed;
+  top: -90px;
+  left: -90px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2147483635;
+  background: radial-gradient(circle, hsla(var(--vg-hue), 95%, 68%, 0.18), transparent 70%);
+  transform: translate3d(-500px, -500px, 0);
+  transition: transform 0.06s linear;
+}
+
+.vg-click-ripple,
+.vg-click-ring {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2147483646;
+  animation: vgRipple 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vg-click-ripple {
+  background: radial-gradient(circle, hsla(var(--vg-hue), 95%, 74%, 0.55), transparent 70%);
+  border: 1px solid hsla(var(--vg-hue), 95%, 78%, 0.75);
+}
+
+.vg-click-ring {
+  border: 2px solid hsla(var(--vg-hue), 95%, 76%, 0.85);
+}
+
+@keyframes vgRipple {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+
+.vg-click-spark {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--vg-accent);
+  box-shadow: 0 0 8px var(--vg-accent);
+  pointer-events: none;
+  z-index: 2147483646;
+  animation: vgSpark 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vgSpark {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0.15); opacity: 0; }
+}
+
+/* Command Palette & Tab Switcher */
+#vg-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(6, 3, 14, 0.55);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  font-family: var(--vg-font);
+}
+
+.vg-palette-box {
+  width: min(560px, 92vw);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#vg-palette-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 4, 18, 0.55);
+  color: #f6f3ff;
+  font-size: 14px;
+  outline: none;
+}
+
+.vg-palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.vg-palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f6f3ff;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vg-palette-item:hover,
+.vg-palette-item.active {
+  background: hsla(var(--vg-hue), 60%, 40%, 0.35);
+  border-color: var(--vg-accent);
+}
+
+.vg-palette-tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vg-palette-hint {
+  font-size: 11px;
+  color: var(--vg-muted);
+}
+
+.vg-palette-close {
+  background: none;
+  border: none;
+  color: var(--vg-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.vg-palette-close:hover {
+  color: #fca5a5;
+}

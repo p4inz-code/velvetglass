@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "VelvetGlass — Cosmic Purple Chrome Theme",
+  "version": "1.0.0",
+  "description": "Deep cosmic purple & violet-accented Chrome toolbar, tab strip, and omnibox theme designed to pair with the VelvetGlass extension.",
+  "theme": {
+    "colors": {
+      "frame": [16, 11, 28],
+      "frame_inactive": [12, 9, 21],
+      "toolbar": [27, 18, 46],
+      "tab_text": [243, 236, 255],
+      "tab_background_text": [176, 158, 212],
+      "tab_background_text_inactive": [140, 124, 175],
+      "bookmark_text": [226, 214, 250],
+      "omnibox_background": [18, 12, 32],
+      "omnibox_text": [245, 240, 255],
+      "ntp_background": [13, 9, 24],
+      "ntp_text": [243, 236, 255],
+      "button_background": [139, 92, 246]
+    },
+    "tints": {
+      "buttons": [0.76, 0.72, 0.78]
+    }
+  }
+}

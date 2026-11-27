@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetGlass</title>
+  <link rel="stylesheet" href="../styles/liquid-glass.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="orb-dot"></span>
+      <div>
+        <h1>VelvetGlass</h1>
+        <p class="subtitle">Liquid Purple &amp; Shield</p>
+      </div>
+    </div>
+    <button id="panic-btn" class="panic-btn" type="button">PANIC: OFF</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="glass" type="button">Liquid Glass</button>
+    <button class="tab" data-tab="widgets" type="button">Skins &amp; Widgets</button>
+    <button class="tab" data-tab="security" type="button">Security</button>
+  </nav>
+
+  <main class="content">
+    <!-- LIQUID GLASS TAB -->
+    <section id="tab-glass" class="panel active">
+      <label class="card">
+        <div>
+          <strong>Global Purple Glass Reskin</strong>
+          <span>Apply liquid purple theme to websites</span>
+        </div>
+        <input type="checkbox" id="global-reskin" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Theme This Site</strong>
+          <span id="site-host-label">Detecting tab...</span>
+        </div>
+        <input type="checkbox" id="site-enabled" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Purple Glass Scrollbars</strong>
+          <span>Custom sleek scrollbars on all pages</span>
+        </div>
+        <input type="checkbox" data-mod="glassScrollbars" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Hide Platform Clutter</strong>
+          <span>Declutter YouTube &amp; Twitch sidebars</span>
+        </div>
+        <input type="checkbox" id="hide-clutter" />
+      </label>
+
+      <div class="slider-box">
+        <div class="slider-head"><span>Purple Hue</span><span id="p-hue-val">272°</span></div>
+        <input type="range" id="p-hue" min="245" max="315" value="272" />
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-head"><span>Liquid Blur</span><span id="p-blur-val">22px</span></div>
+        <input type="range" id="p-blur" min="8" max="36" value="22" />
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-head"><span>Glass Opacity</span><span id="p-opacity-val">18%</span></div>
+        <input type="range" id="p-opacity" min="8" max="42" value="18" />
+      </div>
+
+      <div class="field-box">
+        <label for="site-css-input">Per-Site Custom CSS (<span id="css-host-tag">global</span>)</label>
+        <textarea id="site-css-input" rows="3" placeholder="/* CSS for this site... */"></textarea>
+        <button id="save-site-css" class="glass-action small-btn" type="button">Save Site CSS</button>
+      </div>
+
+      <button id="open-newtab" class="glass-action" type="button">Open New Tab Studio</button>
+    </section>
+
+    <!-- SKINS & WIDGETS TAB -->
+    <section id="tab-widgets" class="panel">
+      <label class="card">
+        <div>
+          <strong>Floating Stream Timer</strong>
+          <span>Draggable liquid glass timer on tabs</span>
+        </div>
+        <input type="checkbox" data-mod="timerWidget" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Floating Quick Notes</strong>
+          <span>Draggable notes synced with New Tab</span>
+        </div>
+        <input type="checkbox" data-mod="notesWidget" />
+      </label>
+
+      <div class="section-label">Platform Liquid Glass Skins</div>
+
+      <label class="card">
+        <div><strong>Twitch Glass Skin</strong><span>Frosted chat &amp; nav</span></div>
+        <input type="checkbox" data-skin="twitch" />
+      </label>
+      <label class="card">
+        <div><strong>YouTube Glass Skin</strong><span>Translucent header &amp; live chat</span></div>
+        <input type="checkbox" data-skin="youtube" />
+      </label>
+      <label class="card">
+        <div><strong>Discord Web Glass Skin</strong><span>Frosted sidebar &amp; chat</span></div>
+        <input type="checkbox" data-skin="discord" />
+      </label>
+      <label class="card">
+        <div><strong>Kick Glass Skin</strong><span>Frosted nav &amp; chat</span></div>
+        <input type="checkbox" data-skin="kick" />
+      </label>
+    </section>
+
+    <!-- SECURITY TAB -->
+    <section id="tab-security" class="panel">
+      <label class="card">
+        <div>
+          <strong>Stream-Safe Auto-Panic</strong>
+          <span>Auto-veil sensitive domains below</span>
+        </div>
+        <input type="checkbox" data-priv="streamSafeMode" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Privacy Blur Shield</strong>
+          <span>Master toggle for live page blurring</span>
+        </div>
+        <input type="checkbox" data-mod="privacyBlur" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Scam &amp; Phishing Link Shield</strong>
+          <span>Flag lookalike, IP &amp; .exe links</span>
+        </div>
+        <input type="checkbox" data-mod="linkShield" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Blur Emails</strong>
+          <span>Mask email addresses on screen</span>
+        </div>
+        <input type="checkbox" data-priv="blurEmails" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Blur IPs &amp; API Tokens</strong>
+          <span>Mask IPv4s, sk-, ghp_, AKIA &amp; JWTs</span>
+        </div>
+        <input type="checkbox" data-priv="blurIpsTokens" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Blur Discord Web DMs</strong>
+          <span>Hide private channels on discord.com</span>
+        </div>
+        <input type="checkbox" data-priv="blurDiscordDms" />
+      </label>
+
+      <label class="card">
+        <div>
+          <strong>Hold Alt to Peek</strong>
+          <span>Unblur on hover while holding Alt</span>
+        </div>
+        <input type="checkbox" data-priv="altToPeek" />
+      </label>
+
+      <div class="field-box">
+        <label for="custom-keywords">Custom Blur Keywords (comma-separated)</label>
+        <input type="text" id="custom-keywords" placeholder="Real Name, City, Phone..." />
+      </div>
+
+      <div class="field-box">
+        <label for="autopanic-domains">Auto-Panic Domains (comma-separated)</label>
+        <input type="text" id="autopanic-domains" placeholder="mail.google.com, accounts.google.com" />
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Panic: <code>Alt+Shift+P</code></span>
+    <span id="status-msg">Ready</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
