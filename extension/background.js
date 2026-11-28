@@ -31,7 +31,9 @@ const DEFAULT_STATE = {
       hideHomeFeed: false,
       hideComments: false,
       hideRelated: false,
-      minimalHeader: false
+      minimalHeader: false,
+      hideEndscreens: false,
+      cinemaDim: false
     },
     excludedHosts: [],
     siteSkins: {
@@ -97,6 +99,7 @@ const DEFAULT_STATE = {
     showSeconds: false,
     clockSize: 72,
     greeting: "",
+    tabTitle: "New Tab — VelvetGlass",
     zenMode: false,
     searchEngine: "google",
     searchPlaceholder: "Search or enter URL",
@@ -128,6 +131,7 @@ const DEFAULT_STATE = {
   },
   widgets: {
     timer: { x: 24, y: 24, elapsedSec: 0, running: false, mode: "stopwatch", targetSec: 1500 },
+    music: { url: "", localName: "", volume: 65, loop: true },
     notes: {
       x: 24,
       y: 165,

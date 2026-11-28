@@ -536,3 +536,21 @@ html.vg-custom-cursor-img * {
   margin-left: calc(var(--vg-cur-size, 18px) * -0.39);
   margin-top: calc(var(--vg-cur-size, 18px) * -0.39);
 }
+
+html.vg-yt-no-endscreens .ytp-ce-element,
+html.vg-yt-no-endscreens .ytp-endscreen-content {
+  display: none !important;
+}
+
+html.vg-yt-cinema-dim ytd-watch-flexy #below,
+html.vg-yt-cinema-dim ytd-watch-flexy #secondary,
+html.vg-yt-cinema-dim #masthead-container {
+  opacity: 0.22 !important;
+  transition: opacity 0.25s ease !important;
+}
+
+html.vg-yt-cinema-dim ytd-watch-flexy #below:hover,
+html.vg-yt-cinema-dim ytd-watch-flexy #secondary:hover,
+html.vg-yt-cinema-dim #masthead-container:hover {
+  opacity: 1 !important;
+}

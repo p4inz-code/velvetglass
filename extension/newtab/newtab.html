@@ -173,7 +173,25 @@
       </article>
 
       <article class="vg-liquid-card widget-card" id="card-ambient" data-widget="ambient" draggable="true">
-        <div class="widget-head"><span>Ambient Audio</span><div><span class="badge" id="ambient-status">Muted</span><button class="card-remove" data-hide-card="showAmbient" type="button" title="Remove">×</button></div></div>
+        <div class="widget-head"><span>Music &amp; Ambient</span><div><span class="badge" id="ambient-status">Idle</span><button class="card-remove" data-hide-card="showAmbient" type="button" title="Remove">×</button></div></div>
+        <div class="music-box">
+          <div class="music-track-row">
+            <span class="music-track-name" id="music-track-label">No track loaded</span>
+            <button class="glass-btn small" id="music-pick-btn" type="button">PC File</button>
+            <input type="file" id="music-file-in" accept="audio/*" class="hidden" />
+          </div>
+          <input type="url" id="music-url-in" class="mini-input" placeholder="Direct audio URL (.mp3/.ogg/.wav)" />
+          <div class="btn-row">
+            <button class="glass-btn" id="music-play-btn" type="button">Play</button>
+            <button class="glass-btn small" id="music-loop-btn" type="button">Loop: ON</button>
+          </div>
+          <div class="control">
+            <label>Music Volume <span id="music-vol-val">65%</span></label>
+            <div id="music-vol" class="vg-slider" data-min="0" data-max="100" data-value="65"></div>
+          </div>
+          <audio id="bg-music" class="hidden"></audio>
+        </div>
+        <hr class="sep" />
         <div class="control">
           <label>Soft Rain <span id="rain-val">0%</span></label>
           <div id="amb-rain" class="vg-slider" data-min="0" data-max="100" data-value="0"></div>
@@ -314,8 +332,13 @@
       </div>
 
       <div class="control">
-        <label>Live Video Wallpaper URL (.mp4/.webm)</label>
+        <label>Live Video Wallpaper (URL or PC File)</label>
         <input type="url" id="ctrl-video" class="text-input" placeholder="https://.../loop.mp4" />
+        <div class="btn-row">
+          <button class="glass-btn small" id="pick-local-video" type="button">Pick PC Video</button>
+          <button class="glass-btn small" id="clear-local-video" type="button">Clear Video</button>
+          <input type="file" id="local-video-file" accept="video/*" class="hidden" />
+        </div>
       </div>
 
       <div class="control">
@@ -349,6 +372,7 @@
         <div id="ctrl-csize" class="vg-slider" data-min="48" data-max="110" data-value="72"></div>
       </div>
       <div class="control"><label>Custom Greeting</label><input type="text" id="ctrl-greeting" class="text-input" placeholder="Optional header label" /></div>
+      <div class="control"><label>Browser Tab Title</label><input type="text" id="ctrl-tab-title" class="text-input" placeholder="New Tab — VelvetGlass" /></div>
       <div class="control"><label>Search Placeholder</label><input type="text" id="ctrl-search-ph" class="text-input" placeholder="Search or enter URL" /></div>
       <div class="control"><label>Panic Veil Title</label><input type="text" id="ctrl-panic-title" class="text-input" placeholder="Screen Protected" /></div>
       <div class="control"><label>LinkedIn URL (About)</label><input type="url" id="ctrl-linkedin" class="text-input" placeholder="https://linkedin.com/in/..." /></div>
@@ -423,6 +447,7 @@
     </div>
   </aside>
 
+  <script src="../styles/media-db.js"></script>
   <script src="../styles/controls.js"></script>
   <script src="newtab.js"></script>
   <script src="../content/fx.js"></script>

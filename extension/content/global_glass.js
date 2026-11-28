@@ -20,6 +20,8 @@
     root.classList.toggle("vg-yt-no-comments", onYt && Boolean(yt.hideComments));
     root.classList.toggle("vg-yt-no-related", onYt && Boolean(yt.hideRelated));
     root.classList.toggle("vg-yt-min-header", onYt && Boolean(yt.minimalHeader));
+    root.classList.toggle("vg-yt-no-endscreens", onYt && Boolean(yt.hideEndscreens));
+    root.classList.toggle("vg-yt-cinema-dim", onYt && Boolean(yt.cinemaDim));
 
     SKIN_CLASSES.forEach((c) => root.classList.remove(c));
     const skins = glass.siteSkins || {};

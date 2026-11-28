@@ -35,6 +35,8 @@ const PRESETS = {
 
 let state = null;
 let timerTick = null;
+let localVideoBlobUrl = null;
+let localMusicBlobUrl = null;
 
 // Procedural Web Audio Ambient Engine
 const ambientAudio = {
@@ -167,6 +169,7 @@ function applyGlassVars(glass, nt) {
   root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.72));
   root.setProperty("--vg-rim", String((glass?.rim ?? 14) / 100));
   root.setProperty("--vg-radius", `${glass?.radius ?? 16}px`);
+  root.setProperty("--vg-sat", `${glass?.saturation ?? 150}%`);
   root.setProperty("--vg-bg-dim", String((glass?.wallpaperDim ?? 50) / 100));
   root.setProperty("--vg-bg-blur", `${glass?.wallpaperBlur ?? 4}px`);
   root.setProperty("--vg-clock-size", `${nt?.clockSize ?? 72}px`);
@@ -181,10 +184,11 @@ function applyGlassVars(glass, nt) {
   const vid = document.getElementById("bg-video");
   bg.className = "bg-layer";
 
-  if (glass?.videoUrl && glass.videoUrl.trim()) {
+  const activeVideoSrc = localVideoBlobUrl || (glass?.videoUrl && glass.videoUrl.trim()) || "";
+  if (activeVideoSrc) {
     bg.classList.add("has-video"); bg.style.backgroundImage = "";
     vid.classList.remove("hidden");
-    if (vid.src !== glass.videoUrl.trim()) vid.src = glass.videoUrl.trim();
+    if (vid.src !== activeVideoSrc) vid.src = activeVideoSrc;
     vid.playbackRate = Number(glass?.videoSpeed || 1);
   } else {
     vid.classList.add("hidden");
@@ -391,6 +395,7 @@ function renderAll() {
 
   applyGlassVars(glass, nt);
   updateClock();
+  document.title = nt.tabTitle && nt.tabTitle.trim() ? nt.tabTitle.trim() : "New Tab — VelvetGlass";
 
   const greetEl = document.getElementById("greeting-line");
   if (nt.greeting && nt.greeting.trim()) { greetEl.textContent = nt.greeting.trim(); greetEl.classList.remove("hidden"); }
@@ -529,6 +534,19 @@ function renderAll() {
   if (document.activeElement !== document.getElementById("ctrl-wallpaper")) document.getElementById("ctrl-wallpaper").value = glass.wallpaperUrl || "";
   if (document.activeElement !== document.getElementById("ctrl-video")) document.getElementById("ctrl-video").value = glass.videoUrl || "";
   if (document.activeElement !== document.getElementById("ctrl-greeting")) document.getElementById("ctrl-greeting").value = nt.greeting || "";
+  if (document.activeElement !== document.getElementById("ctrl-tab-title")) document.getElementById("ctrl-tab-title").value = nt.tabTitle || "";
+
+  const mus = state.widgets?.music || { url: "", localName: "", volume: 65, loop: true };
+  const audioEl = document.getElementById("bg-music");
+  audioEl.volume = (mus.volume ?? 65) / 100;
+  audioEl.loop = mus.loop !== false;
+  VGControls.setSlider(document.getElementById("music-vol"), mus.volume ?? 65);
+  document.getElementById("music-vol-val").textContent = `${mus.volume ?? 65}%`;
+  document.getElementById("music-loop-btn").textContent = `Loop: ${mus.loop !== false ? "ON" : "OFF"}`;
+  if (document.activeElement !== document.getElementById("music-url-in")) document.getElementById("music-url-in").value = mus.url || "";
+  const activeAudioSrc = localMusicBlobUrl || (mus.url && mus.url.trim()) || "";
+  if (activeAudioSrc && audioEl.src !== activeAudioSrc) audioEl.src = activeAudioSrc;
+  document.getElementById("music-track-label").textContent = mus.localName || (mus.url ? mus.url.split("/").pop() || "Stream URL" : "No track loaded");
   if (document.activeElement !== document.getElementById("ctrl-search-ph")) document.getElementById("ctrl-search-ph").value = nt.searchPlaceholder || "";
   if (document.activeElement !== document.getElementById("ctrl-panic-title")) document.getElementById("ctrl-panic-title").value = priv.panicTitle || "";
   if (document.activeElement !== document.getElementById("ctrl-linkedin")) document.getElementById("ctrl-linkedin").value = ab.linkedin || "";
@@ -610,6 +628,13 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === kb.settingsKey || e.code === kb.settingsKey) {
     e.preventDefault();
     document.getElementById("customizer-drawer").classList.toggle("open");
+  } else if (e.altKey && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const item = state?.newtab?.shortcuts?.[idx];
+    if (item?.url) {
+      e.preventDefault();
+      location.href = safeHref(item.url);
+    }
   }
 });
 
@@ -696,6 +721,75 @@ function syncAmbient() {
 document.getElementById("amb-rain").addEventListener("vg:input", syncAmbient);
 document.getElementById("amb-synth").addEventListener("vg:input", syncAmbient);
 
+// Music Player Controls (URL or PC File via IndexedDB)
+const audioPlayer = document.getElementById("bg-music");
+document.getElementById("music-pick-btn").addEventListener("click", () => document.getElementById("music-file-in").click());
+document.getElementById("music-file-in").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  await VGMediaDB.save("musicTrack", file);
+  if (localMusicBlobUrl) URL.revokeObjectURL(localMusicBlobUrl);
+  localMusicBlobUrl = URL.createObjectURL(file);
+  audioPlayer.src = localMusicBlobUrl;
+  const { widgets } = await chrome.storage.local.get("widgets");
+  widgets.music = { ...(widgets.music || {}), localName: file.name, url: "" };
+  await chrome.storage.local.set({ widgets });
+  audioPlayer.play().catch(() => {});
+  document.getElementById("music-play-btn").textContent = "Pause";
+});
+document.getElementById("music-url-in").addEventListener("change", async (e) => {
+  const url = e.target.value.trim();
+  await VGMediaDB.remove("musicTrack").catch(() => {});
+  if (localMusicBlobUrl) { URL.revokeObjectURL(localMusicBlobUrl); localMusicBlobUrl = null; }
+  const { widgets } = await chrome.storage.local.get("widgets");
+  widgets.music = { ...(widgets.music || {}), url, localName: "" };
+  await chrome.storage.local.set({ widgets });
+});
+document.getElementById("music-play-btn").addEventListener("click", () => {
+  if (!audioPlayer.src) return;
+  if (audioPlayer.paused) {
+    audioPlayer.play().catch(() => {});
+    document.getElementById("music-play-btn").textContent = "Pause";
+    document.getElementById("ambient-status").textContent = "Playing";
+  } else {
+    audioPlayer.pause();
+    document.getElementById("music-play-btn").textContent = "Play";
+    document.getElementById("ambient-status").textContent = "Paused";
+  }
+});
+document.getElementById("music-loop-btn").addEventListener("click", async () => {
+  const { widgets } = await chrome.storage.local.get("widgets");
+  const cur = widgets?.music?.loop !== false;
+  widgets.music = { ...(widgets.music || {}), loop: !cur };
+  await chrome.storage.local.set({ widgets });
+});
+const musVolEl = document.getElementById("music-vol");
+const setMusVol = async (val) => {
+  audioPlayer.volume = val / 100;
+  document.getElementById("music-vol-val").textContent = `${val}%`;
+  const { widgets } = await chrome.storage.local.get("widgets");
+  widgets.music = { ...(widgets.music || {}), volume: val };
+  await chrome.storage.local.set({ widgets });
+};
+musVolEl.addEventListener("vg:input", (e) => { audioPlayer.volume = e.detail.value / 100; document.getElementById("music-vol-val").textContent = `${e.detail.value}%`; });
+musVolEl.addEventListener("vg:change", (e) => setMusVol(e.detail.value));
+
+// Local PC Video Wallpaper Controls
+document.getElementById("pick-local-video").addEventListener("click", () => document.getElementById("local-video-file").click());
+document.getElementById("local-video-file").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  await VGMediaDB.save("wallpaperVideo", file);
+  if (localVideoBlobUrl) URL.revokeObjectURL(localVideoBlobUrl);
+  localVideoBlobUrl = URL.createObjectURL(file);
+  await patchStorage("glass", { videoUrl: "" });
+});
+document.getElementById("clear-local-video").addEventListener("click", async () => {
+  await VGMediaDB.remove("wallpaperVideo").catch(() => {});
+  if (localVideoBlobUrl) { URL.revokeObjectURL(localVideoBlobUrl); localVideoBlobUrl = null; }
+  await patchStorage("glass", { videoUrl: "" });
+});
+
 document.getElementById("nt-stream-safe").addEventListener("vg:change", (e) => patchStorage("privacy", { streamSafeMode: e.detail.checked }));
 document.getElementById("nt-privacy-blur").addEventListener("vg:change", (e) => patchStorage("modules", { privacyBlur: e.detail.checked }));
 document.getElementById("nt-link-shield").addEventListener("vg:change", (e) => patchStorage("modules", { linkShield: e.detail.checked }));
@@ -756,6 +850,7 @@ bindSlider("ctrl-csize", "newtab", "clockSize");
 document.getElementById("ctrl-wallpaper").addEventListener("change", (e) => patchStorage("glass", { wallpaperUrl: e.target.value }));
 document.getElementById("ctrl-video").addEventListener("change", (e) => patchStorage("glass", { videoUrl: e.target.value }));
 document.getElementById("ctrl-greeting").addEventListener("change", (e) => patchStorage("newtab", { greeting: e.target.value }));
+document.getElementById("ctrl-tab-title").addEventListener("change", (e) => patchStorage("newtab", { tabTitle: e.target.value }));
 document.getElementById("ctrl-search-ph").addEventListener("change", (e) => patchStorage("newtab", { searchPlaceholder: e.target.value }));
 document.getElementById("ctrl-panic-title").addEventListener("change", (e) => patchStorage("privacy", { panicTitle: e.target.value }));
 document.getElementById("ctrl-linkedin").addEventListener("change", (e) => patchStorage("about", { linkedin: e.target.value }));
@@ -849,6 +944,13 @@ document.getElementById("reset-defaults").addEventListener("click", () => {
 });
 
 (async () => {
+  const [vidRec, musRec] = await Promise.all([
+    VGMediaDB.load("wallpaperVideo").catch(() => null),
+    VGMediaDB.load("musicTrack").catch(() => null)
+  ]);
+  if (vidRec?.blob) localVideoBlobUrl = URL.createObjectURL(vidRec.blob);
+  if (musRec?.blob) localMusicBlobUrl = URL.createObjectURL(musRec.blob);
+
   state = await chrome.storage.local.get(null);
   renderAll();
   setInterval(updateClock, 1000);
