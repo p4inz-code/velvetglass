@@ -7,6 +7,7 @@ const DEFAULT_STATE = {
     texture: "grain",
     textureOpacity: 30,
     scene: "spotlight",
+    look: "classic",
     tint: 8,
     hue: 220,
     blur: 20,
@@ -96,6 +97,12 @@ const DEFAULT_STATE = {
     repo: "p4inz-code/velvetglass",
     latestVersion: null,
     releaseUrl: null,
+    downloadUrl: null,
+    notes: "",
+    etag: null,
+    failCount: 0,
+    nextRetryAt: 0,
+    skippedVersion: null,
     lastChecked: null,
     status: "Disabled"
   },
@@ -117,11 +124,11 @@ const DEFAULT_STATE = {
     showClock: true,
     showSearch: true,
     showDock: true,
-    showTimer: true,
-    showNotes: true,
-    showGoal: true,
-    showAmbient: true,
-    showShield: true,
+    showTimer: false,
+    showNotes: false,
+    showGoal: false,
+    showAmbient: false,
+    showShield: false,
     widgetOrder: ["timer", "notes", "goal", "ambient", "shield"],
     customCards: [],
     goal: { title: "Session Goal", current: 12, target: 40 },
@@ -168,38 +175,105 @@ function compareSemver(a, b) {
   return 0;
 }
 
-async function checkForUpdates() {
-  const { updater } = await chrome.storage.local.get("updater");
-  const repo = (updater?.repo || "").trim();
-  if (!updater?.enabled || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
+const UPDATE_ALARM = "velvetglass-update-check";
+const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+
+function scheduleUpdateAlarm(minutes = 720) {
+  chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: Math.max(1, minutes), periodInMinutes: 720 });
+}
+
+async function setBadge(hasUpdate) {
+  try {
+    await chrome.action.setBadgeText({ text: hasUpdate ? "NEW" : "" });
+    if (hasUpdate) await chrome.action.setBadgeBackgroundColor({ color: "#e5e7eb" });
+  } catch { /* badge is cosmetic */ }
+}
+
+/**
+ * Hardened opt-in updater:
+ *  - runs only when enabled AND the optional GitHub host permission is granted
+ *  - conditional requests (ETag) so unchanged releases cost nothing / dodge rate limits
+ *  - exponential backoff + GitHub rate-limit awareness; never hammers the API
+ *  - drafts/prereleases ignored; release + asset URLs must belong to the configured repo
+ *  - "NEW" action badge, release notes excerpt, direct download link, skip-this-version
+ */
+async function checkForUpdates({ force = false } = {}) {
+  const { updater = {} } = await chrome.storage.local.get("updater");
+  const repo = (updater.repo || "").trim();
+  if (!updater.enabled) { await setBadge(false); return; }
+  if (!REPO_RE.test(repo)) {
+    await chrome.storage.local.set({ updater: { ...updater, status: "Invalid repo (use owner/repo)" } });
+    return;
+  }
+
+  const now = Date.now();
+  if (!force && updater.nextRetryAt && now < updater.nextRetryAt) return;
+
+  const granted = await chrome.permissions.contains({ origins: ["https://api.github.com/*"] }).catch(() => false);
+  if (!granted) {
+    await chrome.storage.local.set({ updater: { ...updater, status: "Permission needed — toggle the updater off/on to grant GitHub access" } });
+    return;
+  }
+
+  const current = chrome.runtime.getManifest().version;
+  const failStatus = async (msg, retryMin, extra = {}) => {
+    const fails = (updater.failCount || 0) + 1;
+    const wait = retryMin ?? Math.min(720, 5 * 2 ** Math.min(fails, 8));
+    await chrome.storage.local.set({
+      updater: { ...updater, ...extra, failCount: fails, nextRetryAt: Date.now() + wait * 60000,
+        lastChecked: new Date().toISOString(), status: `${msg} · retry in ${wait}m` }
+    });
+  };
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers: { Accept: "application/vnd.github+json" }
-    });
+    const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (updater.etag && !force) headers["If-None-Match"] = updater.etag;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers, signal: ctrl.signal, cache: "no-store" });
+    clearTimeout(timer);
+
+    if (res.status === 304) {
+      await chrome.storage.local.set({ updater: { ...updater, failCount: 0, nextRetryAt: 0,
+        lastChecked: new Date().toISOString(),
+        status: updater.releaseUrl ? `Update available: v${updater.latestVersion}` : `Up to date (v${current})` } });
+      return;
+    }
+    if (res.status === 403 || res.status === 429) {
+      const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+      const mins = reset > Date.now() ? Math.ceil((reset - Date.now()) / 60000) + 1 : 60;
+      return failStatus("GitHub rate limit", Math.min(mins, 720));
+    }
+    if (res.status === 404) return failStatus("No published release found", 360);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
     const data = await res.json();
-    const current = chrome.runtime.getManifest().version;
+    if (data.draft || data.prerelease) return failStatus("Latest release is a draft/pre-release", 360);
     const latest = String(data.tag_name || "").replace(/^v/i, "");
-    const hasUpdate = latest && compareSemver(latest, current) > 0;
+    if (!/^\d+\.\d+\.\d+/.test(latest)) throw new Error("Unrecognised release tag");
+
+    const base = `https://github.com/${repo}/`;
+    const releaseUrl = typeof data.html_url === "string" && data.html_url.startsWith(base) ? data.html_url : `${base}releases/latest`;
+    const asset = (data.assets || []).find((a) => /chromium\.zip$/i.test(a.name) && String(a.browser_download_url).startsWith(`${base}releases/download/`));
+    const hasUpdate = compareSemver(latest, current) > 0 && updater.skippedVersion !== latest;
+    await setBadge(hasUpdate);
 
     await chrome.storage.local.set({
       updater: {
         ...updater,
+        etag: res.headers.get("etag") || null,
+        failCount: 0,
+        nextRetryAt: 0,
         latestVersion: hasUpdate ? latest : current,
-        releaseUrl: hasUpdate ? data.html_url : null,
+        releaseUrl: hasUpdate ? releaseUrl : null,
+        downloadUrl: hasUpdate && asset ? asset.browser_download_url : null,
+        notes: hasUpdate ? String(data.body || "").slice(0, 400) : "",
         lastChecked: new Date().toISOString(),
         status: hasUpdate ? `Update available: v${latest}` : `Up to date (v${current})`
       }
     });
   } catch (err) {
-    await chrome.storage.local.set({
-      updater: {
-        ...updater,
-        lastChecked: new Date().toISOString(),
-        status: `Check failed (${err.message})`
-      }
-    });
+    await failStatus(`Check failed (${err.name === "AbortError" ? "timeout" : err.message})`);
   }
 }
 
@@ -212,20 +286,36 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     merged.glass.hideClutter = false;
   }
   await chrome.storage.local.set(merged);
-  chrome.alarms.create("velvetglass-update-check", { periodInMinutes: 720 });
+  scheduleUpdateAlarm(1);
+  checkForUpdates({ force: true });
 });
 
-chrome.runtime.onStartup.addListener(checkForUpdates);
+chrome.runtime.onStartup.addListener(() => {
+  scheduleUpdateAlarm(2);
+  checkForUpdates();
+});
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === "velvetglass-update-check") {
-    checkForUpdates();
-  }
+  if (alarm.name === UPDATE_ALARM) checkForUpdates();
+});
+
+// Check immediately when the user switches the updater on or changes its repo.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.updater) return;
+  const o = changes.updater.oldValue || {}, n = changes.updater.newValue || {};
+  if ((n.enabled && !o.enabled) || (n.enabled && n.repo !== o.repo)) checkForUpdates({ force: true });
+  if (!n.enabled && o.enabled) setBadge(false);
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === "SKIP_UPDATE") {
+    chrome.storage.local.get("updater").then(({ updater }) => chrome.storage.local.set({
+      updater: { ...updater, skippedVersion: updater?.latestVersion, releaseUrl: null, downloadUrl: null, status: `Skipped v${updater?.latestVersion}` }
+    })).then(() => setBadge(false)).then(() => sendResponse({ ok: true }));
+    return true;
+  }
   if (msg?.type === "CHECK_UPDATES") {
-    checkForUpdates().then(() => sendResponse({ ok: true }));
+    checkForUpdates({ force: true }).then(() => sendResponse({ ok: true }));
     return true;
   }
   if (msg?.type === "RESET_DEFAULTS") {
@@ -258,7 +348,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "GET_HEALTH") {
     Promise.all([
       chrome.storage.local.get(null),
-      chrome.alarms.get("velvetglass-update-check")
+      chrome.alarms.get(UPDATE_ALARM)
     ]).then(([st, alarm]) => {
       sendResponse({
         ok: true,

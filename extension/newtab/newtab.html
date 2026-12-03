@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../styles/liquid-glass.css" />
   <link rel="stylesheet" href="../content/content.css" />
   <link rel="stylesheet" href="newtab.css" />
+  <link rel="stylesheet" href="looks.css" />
 </head>
 <body>
   <div id="bg-layer" class="bg-layer">
@@ -234,6 +235,19 @@
       </div>
 
       <div class="control">
+        <label>Look (type, clock &amp; card structure)</label>
+        <div id="ctrl-look" class="vg-select" data-value="classic" data-options='[]'></div>
+      </div>
+
+      <div class="control">
+        <label>Layout</label>
+        <div class="btn-row">
+          <button class="glass-btn small" id="btn-layout-minimal" type="button">Minimal (clock · search · dock)</button>
+          <button class="glass-btn small" id="btn-layout-full" type="button">All widgets</button>
+        </div>
+      </div>
+
+      <div class="control">
         <label>Glass Type</label>
         <div id="ctrl-glass-type" class="vg-select" data-value="frosted" data-options='[]'></div>
       </div>
@@ -432,7 +446,9 @@
         <div class="toggle-row"><span>Opt-In Auto-Updater</span><button type="button" class="vg-switch" id="ctrl-updater-enabled"></button></div>
         <input type="text" id="ctrl-updater-repo" class="text-input" placeholder="owner/repo" />
         <button class="glass-btn" id="ctrl-check-updates" type="button">Check Updates</button>
+        <button class="glass-btn hidden" id="ctrl-skip-update" type="button">Skip This Version</button>
         <span class="updater-status" id="ctrl-updater-status">Disabled</span>
+        <span class="updater-status" id="ctrl-updater-meta"></span>
       </div>
 
       <hr class="sep" />

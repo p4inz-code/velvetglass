@@ -56,6 +56,12 @@
   - Phishing &amp; lookalike domain scanner for chat and web links.
 - **Opt-In Backend Auto-Updater**: Disabled by default. When enabled in **Studio**, `background.js` checks `api.github.com/repos/p4inz-code/velvetglass/releases/latest` using explicit `optional_host_permissions`.
 
+## Looks (new in 1.4)
+Presets now change *structure*, not just paint — informed by recurring Pinterest desktop/start-page aesthetics: **Pearl Pill**, **Soft Widgets**, **Dark Academia** (gold double frames, serif, collage tilt), **Rainy Window** (pane mullions over night bokeh), **Y2K Chrome** (title-bar windows, chrome clock) and **Terminal** (mono, scanlines). New installs start **minimal** (clock · search · dock); widgets are opt-in.
+
+## Hardened auto-updater (opt-in)
+ETag conditional requests, exponential backoff, GitHub rate-limit awareness, draft/pre-release filtering, repo-pinned release/asset URLs, a **NEW** toolbar badge, release-notes tooltip, direct download link and *Skip this version*. Chrome cannot self-update unpacked builds, so it downloads and tells you to replace the folder and reload.
+
 ## Safe on YouTube, Discord & Twitch
 VelvetGlass never rewrites the DOM of sites it enhances: Privacy Blur uses the CSS Custom Highlight API (no wrapped text nodes), the global reskin skips platform sites, no `backdrop-filter` is applied to structural elements, the custom cursor steps aside in fullscreen video, and *Hide Platform Clutter* is off by default (upgrading from ≤1.2 resets it once). `tests/audit.py` enforces these guards.
 

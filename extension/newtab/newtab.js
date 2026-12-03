@@ -440,8 +440,10 @@ function renderAll() {
 
   const upd = state.updater || {};
   const updPill = document.getElementById("nt-update-pill");
-  if (upd.releaseUrl && upd.latestVersion) { updPill.classList.remove("hidden"); updPill.href = upd.releaseUrl; document.getElementById("update-label").textContent = `Update v${upd.latestVersion}`; }
-  else updPill.classList.add("hidden");
+  if (upd.releaseUrl && upd.latestVersion) {
+    updPill.classList.remove("hidden"); updPill.href = upd.downloadUrl || upd.releaseUrl; updPill.title = upd.notes || "Download the new release";
+    document.getElementById("update-label").textContent = `Update v${upd.latestVersion}`;
+  } else updPill.classList.add("hidden");
 
   // About links
   document.getElementById("link-github").href = ab.github || "https://github.com/p4inz-code";
@@ -511,6 +513,7 @@ function renderAll() {
   VGControls.setSwitch(document.getElementById("nt-global-reskin"), glass.globalReskin);
 
   document.querySelectorAll("[data-preset]").forEach((btn) => btn.classList.toggle("active", btn.dataset.preset === (glass.presetName || "obsidian")));
+  VGControls.setSelect(document.getElementById("ctrl-look"), glass.look || "classic");
   VGControls.setSelect(document.getElementById("ctrl-glass-type"), glass.glassType || "frosted");
   VGControls.setSelect(document.getElementById("ctrl-texture"), glass.texture || "none");
   VGControls.setSelect(document.getElementById("ctrl-scene"), glass.scene || "flat");
@@ -564,6 +567,8 @@ function renderAll() {
   VGControls.setSwitch(document.getElementById("ctrl-updater-enabled"), upd.enabled);
   if (document.activeElement !== document.getElementById("ctrl-updater-repo")) document.getElementById("ctrl-updater-repo").value = upd.repo || "";
   document.getElementById("ctrl-updater-status").textContent = upd.status || "Disabled";
+  document.getElementById("ctrl-updater-meta").textContent = upd.lastChecked ? `Last checked ${new Date(upd.lastChecked).toLocaleString()} · Chrome can't self-update unpacked builds: download, replace the folder, then reload.` : "";
+  document.getElementById("ctrl-skip-update").classList.toggle("hidden", !(upd.releaseUrl && upd.latestVersion));
 }
 
 async function patchStorage(section, patch) {
@@ -583,6 +588,7 @@ async function runHealthCheck() {
 }
 
 const toOptions = (map) => JSON.stringify(Object.entries(map).map(([value, v]) => ({ value, label: typeof v === "string" ? v : v.label })));
+document.getElementById("ctrl-look").dataset.options = toOptions(VGPresets.LOOKS);
 document.getElementById("ctrl-glass-type").dataset.options = toOptions(VGPresets.GLASS_TYPES);
 document.getElementById("ctrl-texture").dataset.options = toOptions(VGPresets.TEXTURES);
 document.getElementById("ctrl-scene").dataset.options = toOptions(VGPresets.SCENES);
@@ -831,6 +837,10 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
   });
 });
 
+document.getElementById("ctrl-look").addEventListener("vg:change", (e) => patchStorage("glass", { look: e.detail.value, presetName: "custom" }));
+const setWidgets = (on) => patchStorage("newtab", { showTimer: on, showNotes: on, showGoal: on, showAmbient: on, showShield: on });
+document.getElementById("btn-layout-minimal").addEventListener("click", () => setWidgets(false));
+document.getElementById("btn-layout-full").addEventListener("click", () => setWidgets(true));
 document.getElementById("ctrl-glass-type").addEventListener("vg:change", (e) => patchStorage("glass", VGPresets.glassPatch(e.detail.value)));
 document.getElementById("ctrl-texture").addEventListener("vg:change", (e) => patchStorage("glass", { texture: e.detail.value, presetName: "custom" }));
 document.getElementById("ctrl-scene").addEventListener("vg:change", (e) => patchStorage("glass", { scene: e.detail.value, presetName: "custom" }));
@@ -917,6 +927,8 @@ document.getElementById("ctrl-check-updates").addEventListener("click", async ()
   chrome.runtime.sendMessage({ type: "CHECK_UPDATES" });
 });
 
+document.getElementById("ctrl-skip-update").addEventListener("click", () => chrome.runtime.sendMessage({ type: "SKIP_UPDATE" }));
+
 document.querySelectorAll("[data-save-slot]").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const slot = btn.dataset.saveSlot;
@@ -961,7 +973,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.3.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.4.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");

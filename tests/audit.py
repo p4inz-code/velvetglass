@@ -121,6 +121,15 @@ def check_presets_and_textures():
             if kind == "scene" and k == "flat":
                 continue
             assert f'data-vg-{kind}="{k}"' in css, f"liquid-glass.css missing data-vg-{kind}=\"{k}\""
+    looks = cat["LOOKS"]
+    with open(os.path.join(EXT_DIR, "newtab", "looks.css"), "r", encoding="utf-8") as f:
+        looks_css = f.read()
+    for k in looks:
+        if k != "classic":
+            assert f'data-vg-look="{k}"' in looks_css, f"looks.css missing look {k}"
+    for key, p in presets.items():
+        assert p.get("look") in looks, f"preset {key}: needs a look"
+    assert len({p["look"] for p in presets.values()}) >= 5, "presets should span >= 5 structural looks"
     print(f"[PASS] {len(presets)} presets / {len(glass)} glass types / {len(tex)-1} textures / {len(scenes)} scenes implemented in CSS.")
 
 

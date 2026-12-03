@@ -510,6 +510,16 @@ html[data-vg-scene="bloom"] {
     radial-gradient(30% 34% at 80% 14%, hsla(calc(var(--vg-hue) - 40), 85%, var(--vg-sl), .26), transparent 70%),
     hsl(var(--vg-hue), 20%, var(--vg-sb));
 }
+html[data-vg-scene="bokeh"] {
+  --vg-canvas-grad:
+    radial-gradient(9% 12% at 12% 70%, hsla(38, 100%, 62%, .55), transparent 70%),
+    radial-gradient(7% 10% at 24% 82%, hsla(190, 90%, 60%, .45), transparent 70%),
+    radial-gradient(11% 15% at 38% 74%, hsla(28, 100%, 58%, .4), transparent 70%),
+    radial-gradient(8% 11% at 56% 86%, hsla(200, 90%, 62%, .4), transparent 70%),
+    radial-gradient(10% 14% at 72% 72%, hsla(45, 100%, 60%, .45), transparent 70%),
+    radial-gradient(7% 10% at 88% 84%, hsla(330, 80%, 62%, .35), transparent 70%),
+    linear-gradient(180deg, hsl(var(--vg-hue), 30%, calc(var(--vg-sb) + 2%)) 0%, hsl(calc(var(--vg-hue) + 10), 34%, calc(var(--vg-sb) + 6%)) 100%);
+}
 html[data-vg-scene="noir"] {
   --vg-canvas-grad:
     radial-gradient(90% 80% at 50% 40%, hsla(var(--vg-hue), 30%, calc(var(--vg-sb) + 8%), 1) 0%, hsl(var(--vg-hue), 18%, var(--vg-sb)) 55%, hsl(var(--vg-hue), 20%, calc(var(--vg-sb) - 3%)) 100%);

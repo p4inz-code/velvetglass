@@ -1,0 +1,94 @@
+/* VelvetGlass — Looks: structural personalities (type, clock, framing, card shape).
+   Driven by html[data-vg-look]. Modelled on recurring Pinterest desktop/start-page aesthetics. */
+
+/* ---------- PEARL: airy, thin type, big pills ---------- */
+html[data-vg-look="pearl"] .clock { font-weight: 200; letter-spacing: 0.06em; }
+html[data-vg-look="pearl"] .date-line { letter-spacing: 0.22em; text-transform: uppercase; font-size: 11px; opacity: 0.7; }
+html[data-vg-look="pearl"] .search-bar { border-radius: 999px; }
+html[data-vg-look="pearl"] .vg-liquid-card { border-color: rgba(255, 255, 255, 0.28); border-radius: max(var(--vg-radius), 24px); }
+html[data-theme="light"][data-vg-look="pearl"] .vg-liquid-card { border-color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- SOFT: tactile widget cards, rounded type ---------- */
+html[data-vg-look="soft"] { --vg-font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable", system-ui, sans-serif; }
+html[data-vg-look="soft"] .clock { font-weight: 700; letter-spacing: -0.02em; }
+html[data-vg-look="soft"] .vg-liquid-card {
+  border-color: transparent;
+  border-radius: max(var(--vg-radius), 26px);
+  box-shadow: 10px 12px 26px rgba(0, 0, 0, 0.3), -8px -8px 20px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html[data-theme="light"][data-vg-look="soft"] .vg-liquid-card {
+  box-shadow: 10px 12px 26px hsla(var(--vg-hue), 30%, 40%, 0.16), -10px -10px 22px rgba(255, 255, 255, 0.9), inset 0 1px 0 #fff;
+}
+html[data-vg-look="soft"] .search-bar { border-radius: 999px; }
+html[data-vg-look="soft"] .dock-icon-box { border-radius: 16px; }
+
+/* ---------- ACADEMIA: moodboard collage, gold double frames, serif ---------- */
+html[data-vg-look="academia"] .clock { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: 0.05em; }
+html[data-vg-look="academia"] .date-line { font-family: Georgia, serif; font-style: italic; letter-spacing: 0.04em; }
+html[data-vg-look="academia"] .vg-liquid-card {
+  border: 1px solid hsla(42, 58%, 62%, 0.5);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px hsla(42, 58%, 62%, 0.28), 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+html[data-vg-look="academia"] .widget-card:nth-child(odd) { rotate: -0.7deg; }
+html[data-vg-look="academia"] .widget-card:nth-child(even) { rotate: 0.6deg; }
+html[data-vg-look="academia"] .widget-card:hover { rotate: 0deg; }
+html[data-vg-look="academia"] .widget-head span:first-child { font-family: Georgia, serif; font-variant: small-caps; letter-spacing: 0.08em; font-size: 13px; }
+html[data-vg-look="academia"] .search-bar { border-radius: 4px; }
+html[data-vg-look="academia"] .hero::after {
+  content: "\2766"; display: block; margin-top: 6px; color: hsla(42, 58%, 62%, 0.7); font-size: 18px; text-align: center;
+}
+
+/* ---------- WINDOW: rain-streaked panes with mullion bars ---------- */
+html[data-vg-look="window"] .clock { font-weight: 200; letter-spacing: 0.1em; text-shadow: 0 0 30px hsla(38, 100%, 62%, 0.35); }
+html[data-vg-look="window"] .date-line { letter-spacing: 0.18em; text-transform: lowercase; }
+html[data-vg-look="window"] .vg-liquid-card {
+  border-radius: 3px;
+  border: 2px solid rgba(8, 10, 14, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 40px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+html[data-vg-look="window"] .widget-card::after,
+html[data-vg-look="window"] .dock::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(rgba(6, 8, 12, 0.72), rgba(6, 8, 12, 0.72)) center / 3px 100% no-repeat,
+    linear-gradient(rgba(6, 8, 12, 0.72), rgba(6, 8, 12, 0.72)) center / 100% 3px no-repeat;
+  opacity: 0.55;
+}
+html[data-vg-look="window"] .search-bar { border-radius: 3px; }
+
+/* ---------- Y2K: chrome type, hard shadows, title-bar windows ---------- */
+html[data-vg-look="y2k"] .clock {
+  font-weight: 800; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #ffffff 0%, #c9d3ff 42%, #6b76e0 52%, #f0dcff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 0.6px rgba(90, 100, 200, 0.7); filter: drop-shadow(0 4px 0 hsla(var(--vg-hue), 90%, 55%, 0.45));
+}
+html[data-vg-look="y2k"] .date-line { font-family: "Courier New", monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+html[data-vg-look="y2k"] .vg-liquid-card {
+  border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 14px;
+  box-shadow: 5px 5px 0 hsla(var(--vg-hue), 90%, 58%, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-vg-look="y2k"] .widget-head {
+  margin: calc(var(--vg-card-pad, 18px) * -1) calc(var(--vg-card-pad, 18px) * -1) 4px;
+  padding: 7px 12px; border-radius: 12px 12px 0 0; color: #fff;
+  background: linear-gradient(90deg, hsl(var(--vg-hue), 80%, 46%), hsl(calc(var(--vg-hue) + 60), 85%, 62%));
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-vg-look="y2k"] .search-bar { border-radius: 999px; }
+
+/* ---------- TERMINAL: mono, hairline accent frames, scanlines ---------- */
+html[data-vg-look="terminal"] { --vg-font: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+html[data-vg-look="terminal"] .clock { font-weight: 300; letter-spacing: 0.02em; }
+html[data-vg-look="terminal"] .date-line::after { content: "\2588"; margin-left: 6px; color: var(--vg-accent); animation: vgCaret 1.1s steps(1) infinite; }
+html[data-vg-look="terminal"] .vg-liquid-card { border-radius: 2px; border: 1px solid color-mix(in srgb, var(--vg-accent) 55%, transparent); }
+html[data-vg-look="terminal"] .search-bar { border-radius: 2px; }
+html[data-vg-look="terminal"] body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+@keyframes vgCaret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vg-look="terminal"] .date-line::after { animation: none; }
+}
