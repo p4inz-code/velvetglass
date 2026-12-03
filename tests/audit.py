@@ -97,6 +97,61 @@ def check_dom_ids():
     print(f"[PASS] DOM ID integrity verified ({total_ids} bindings across New Tab, Popup & Side Panel).")
 
 
+def check_presets_and_textures():
+    """Every preset must own a glass type, a texture and a scene — and the CSS must implement each."""
+    out = subprocess.run(
+        ["node", "-e", "global.window={};require(process.argv[1]);console.log(JSON.stringify(window.VGPresets))",
+         os.path.join(EXT_DIR, "styles", "presets.js")],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    cat = json.loads(out)
+    presets, glass, tex, scenes = cat["PRESETS"], cat["GLASS_TYPES"], cat["TEXTURES"], cat["SCENES"]
+    assert len(presets) >= 10, "need at least 10 presets"
+    assert len(tex) - 1 >= 10, "need at least 10 real textures"
+    for key, p in presets.items():
+        assert p["glassType"] in glass, f"preset {key}: unknown glass type"
+        assert p["texture"] in tex and p["texture"] != "none", f"preset {key}: needs a real texture"
+        assert p["scene"] in scenes, f"preset {key}: unknown scene"
+        assert p["name"], f"preset {key}: missing name"
+    assert len({p["texture"] for p in presets.values()}) >= 8, "presets should showcase >= 8 distinct textures"
+    with open(os.path.join(EXT_DIR, "styles", "liquid-glass.css"), "r", encoding="utf-8") as f:
+        css = f.read()
+    for kind, keys in (("texture", tex), ("glass", glass), ("scene", scenes)):
+        for k in keys:
+            if kind == "scene" and k == "flat":
+                continue
+            assert f'data-vg-{kind}="{k}"' in css, f"liquid-glass.css missing data-vg-{kind}=\"{k}\""
+    print(f"[PASS] {len(presets)} presets / {len(glass)} glass types / {len(tex)-1} textures / {len(scenes)} scenes implemented in CSS.")
+
+
+def check_youtube_safety():
+    """Regression guards so no setting can silently disable YouTube (or other SPAs)."""
+    read = lambda rel: open(os.path.join(EXT_DIR, rel), "r", encoding="utf-8").read()
+    bg, css, gg = read("background.js"), read("content/content.css"), read("content/global_glass.js")
+    blur, fx = read("content/privacy_blur.js"), read("content/fx.js")
+
+    assert re.search(r"hideClutter:\s*false", bg), "hideClutter must default to false (it hides the YouTube home feed)"
+    assert not re.search(r"vg-global-reskin\s+(header|nav|aside)", css), "global reskin must not backdrop-filter header/nav/aside"
+    assert "PLATFORM_HOSTS" in gg, "global reskin must skip platform hosts (YouTube/Twitch/Discord/Kick)"
+    assert "createElement(\"span\")" not in blur and "replaceChild" not in blur, "privacy blur must not mutate page DOM"
+    assert "CSS.highlights" in blur, "privacy blur must use the CSS Custom Highlight API"
+    assert "fullscreenchange" in fx and "vg-fs" in fx, "custom cursor must yield to fullscreen video"
+    assert re.search(r"vg-custom-cursor:not\(\.vg-fs\)", css), "native cursor may only be hidden outside fullscreen"
+    assert not re.search(r"vg-yt-cinema-dim[^{]*\{[^}]*opacity:\s*0\.2", css), "cinema dim must stay readable"
+    assert "backdrop-filter" not in "".join(re.findall(r"#masthead-container[^{]*\{[^}]*\}", css)), "never backdrop-filter the YouTube masthead"
+
+    # every YouTube popup toggle must map to a default, a class and a CSS rule
+    popup = read("popup/popup.html")
+    keys = re.findall(r'data-yt="(\w+)"', popup)
+    class_map = {"hideShorts": "no-shorts", "hideHomeFeed": "no-home", "hideComments": "no-comments",
+                 "hideRelated": "no-related", "minimalHeader": "min-header", "hideEndscreens": "no-endscreens",
+                 "cinemaDim": "cinema-dim"}
+    for k in keys:
+        assert re.search(rf"{k}:\s*false", bg), f"youtube.{k} missing default"
+        assert f"vg-yt-{class_map[k]}" in gg and f"vg-yt-{class_map[k]}" in css, f"youtube.{k} not wired to CSS"
+    print(f"[PASS] YouTube-safety guards verified ({len(keys)} YouTube toggles wired, all default OFF).")
+
+
 def package_zips():
     with open(os.path.join(EXT_DIR, "manifest.json"), "r", encoding="utf-8") as f:
         ver = json.load(f)["version"]
@@ -136,6 +191,8 @@ def main():
     check_js_syntax()
     check_security_hygiene()
     check_dom_ids()
+    check_presets_and_textures()
+    check_youtube_safety()
     check_license_and_notice()
     if args.package:
         package_zips()

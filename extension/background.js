@@ -3,6 +3,11 @@ const DEFAULT_STATE = {
   glass: {
     appearance: "dark",
     presetName: "obsidian",
+    glassType: "frosted",
+    texture: "grain",
+    textureOpacity: 30,
+    scene: "spotlight",
+    tint: 8,
     hue: 220,
     blur: 20,
     opacity: 0.72,
@@ -22,7 +27,7 @@ const DEFAULT_STATE = {
     wallpaperBlur: 4,
     smoothAnimations: true,
     globalReskin: false,
-    hideClutter: true,
+    hideClutter: false,
     sliderStyle: "minimal",
     scrollbarStyle: "minimal",
     cardAnim: "fade",
@@ -198,9 +203,14 @@ async function checkForUpdates() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   const existing = await chrome.storage.local.get(null);
   const merged = mergeDefaults(existing, DEFAULT_STATE);
+  // v1.3.0 migration: "Hide Platform Clutter" used to default ON and silently hid the
+  // YouTube home feed + related videos. Turn it off once for upgrading users.
+  if (details?.reason === "update" && compareSemver(details.previousVersion || "0.0.0", "1.3.0") < 0 && merged.glass) {
+    merged.glass.hideClutter = false;
+  }
   await chrome.storage.local.set(merged);
   chrome.alarms.create("velvetglass-update-check", { periodInMinutes: 720 });
 });

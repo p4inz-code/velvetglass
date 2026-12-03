@@ -17,7 +17,7 @@ CHROME_SHIM = """<script>
       radius: 16, saturation: 140, glow: 0, font: "system",
       wallpaperPreset: "obsidian", canvasPreset: "none", wallpaperUrl: "",
       videoUrl: "", wallpaperDim: 50, wallpaperBlur: 4,
-      globalReskin: false, hideClutter: true, excludedHosts: [],
+      globalReskin: false, hideClutter: false, glassType: "frosted", texture: "grain", textureOpacity: 30, scene: "spotlight", tint: 8, excludedHosts: [],
       siteSkins: { twitch: true, youtube: true, discord: true, kick: true },
       perSiteCss: {}
     },
@@ -76,12 +76,12 @@ CHROME_SHIM = """<script>
           return { tabs: [{ id: 1, title: "VelvetGlass New Tab", url: "chrome://newtab", active: true }] };
         }
         if (msg?.type === "GET_HEALTH") {
-          return { ok: true, version: "1.2.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
+          return { ok: true, version: "1.3.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
         }
         return { ok: true };
       },
       onMessage: { addListener: () => {} },
-      getManifest: () => ({ version: "1.1.0" })
+      getManifest: () => ({ version: "1.3.0" })
     },
     tabs: {
       query: async () => [{ id: 1, url: "https://twitch.tv", title: "Twitch", active: true }],

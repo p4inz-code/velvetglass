@@ -22,16 +22,6 @@ const DENSITY_MAP = {
   relaxed: { pad: "24px", gap: "22px" }
 };
 
-const PRESETS = {
-  obsidian: { hue: 220, tint: 8, blur: 20, opacity: 0.76, rim: 14, radius: 16 },
-  slate: { hue: 214, tint: 28, blur: 24, opacity: 0.68, rim: 20, radius: 14 },
-  ocean: { hue: 198, tint: 46, blur: 22, opacity: 0.64, rim: 24, radius: 18 },
-  violet: { hue: 272, tint: 48, blur: 24, opacity: 0.60, rim: 26, radius: 18 },
-  emerald: { hue: 156, tint: 42, blur: 22, opacity: 0.64, rim: 22, radius: 16 },
-  amber: { hue: 34, tint: 48, blur: 20, opacity: 0.66, rim: 22, radius: 16 },
-  rose: { hue: 342, tint: 46, blur: 22, opacity: 0.64, rim: 24, radius: 18 },
-  mono: { hue: 0, tint: 0, blur: 18, opacity: 0.80, rim: 12, radius: 10 }
-};
 
 let state = null;
 let timerTick = null;
@@ -161,6 +151,7 @@ function applyGlassVars(glass, nt) {
   document.documentElement.setAttribute("data-slider", glass?.sliderStyle || "minimal");
   document.documentElement.setAttribute("data-scrollbar", glass?.scrollbarStyle || "minimal");
   document.documentElement.setAttribute("data-anim", glass?.cardAnim || "fade");
+  VGPresets.applyAttrs(glass);
 
   const root = document.documentElement.style;
   root.setProperty("--vg-hue", String(glass?.hue ?? 220));
@@ -520,6 +511,11 @@ function renderAll() {
   VGControls.setSwitch(document.getElementById("nt-global-reskin"), glass.globalReskin);
 
   document.querySelectorAll("[data-preset]").forEach((btn) => btn.classList.toggle("active", btn.dataset.preset === (glass.presetName || "obsidian")));
+  VGControls.setSelect(document.getElementById("ctrl-glass-type"), glass.glassType || "frosted");
+  VGControls.setSelect(document.getElementById("ctrl-texture"), glass.texture || "none");
+  VGControls.setSelect(document.getElementById("ctrl-scene"), glass.scene || "flat");
+  VGControls.setSlider(document.getElementById("ctrl-tex-op"), glass.textureOpacity ?? 30);
+  document.getElementById("texop-val").textContent = `${glass.textureOpacity ?? 30}%`;
 
   const opPct = Math.round((glass.opacity ?? 0.72) * 100);
   VGControls.setSlider(document.getElementById("ctrl-blur"), glass.blur ?? 20); document.getElementById("blur-val").textContent = `${glass.blur ?? 20}px`;
@@ -585,6 +581,35 @@ async function runHealthCheck() {
     el.textContent = "Service worker unreachable";
   }
 }
+
+const toOptions = (map) => JSON.stringify(Object.entries(map).map(([value, v]) => ({ value, label: typeof v === "string" ? v : v.label })));
+document.getElementById("ctrl-glass-type").dataset.options = toOptions(VGPresets.GLASS_TYPES);
+document.getElementById("ctrl-texture").dataset.options = toOptions(VGPresets.TEXTURES);
+document.getElementById("ctrl-scene").dataset.options = toOptions(VGPresets.SCENES);
+
+(function buildPresetGrid() {
+  const grid = document.getElementById("preset-grid");
+  grid.innerHTML = "";
+  Object.entries(VGPresets.PRESETS).forEach(([key, p]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-card";
+    btn.dataset.preset = key;
+    btn.title = `${p.name} — ${VGPresets.GLASS_TYPES[p.glassType].label} · ${VGPresets.TEXTURES[p.texture]}`;
+    const sw = document.createElement("span");
+    sw.className = "preset-swatch";
+    sw.style.setProperty("--ph", String(p.hue));
+    sw.style.setProperty("--pt", `${Math.max(p.tint, 20)}%`);
+    const name = document.createElement("span");
+    name.className = "preset-name";
+    name.textContent = p.name;
+    const meta = document.createElement("span");
+    meta.className = "preset-meta";
+    meta.textContent = `${VGPresets.GLASS_TYPES[p.glassType].label.split(" ")[0]} · ${VGPresets.TEXTURES[p.texture].split(" ")[0]}`;
+    btn.append(sw, name, meta);
+    grid.appendChild(btn);
+  });
+})();
 
 VGControls.initAll(document);
 
@@ -801,11 +826,14 @@ document.getElementById("close-customizer").addEventListener("click", () => draw
 
 document.querySelectorAll("[data-preset]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const p = PRESETS[btn.dataset.preset];
-    if (p) patchStorage("glass", { ...p, presetName: btn.dataset.preset });
+    const patch = VGPresets.presetPatch(btn.dataset.preset);
+    if (patch) patchStorage("glass", patch);
   });
 });
 
+document.getElementById("ctrl-glass-type").addEventListener("vg:change", (e) => patchStorage("glass", VGPresets.glassPatch(e.detail.value)));
+document.getElementById("ctrl-texture").addEventListener("vg:change", (e) => patchStorage("glass", { texture: e.detail.value, presetName: "custom" }));
+document.getElementById("ctrl-scene").addEventListener("vg:change", (e) => patchStorage("glass", { scene: e.detail.value, presetName: "custom" }));
 document.getElementById("ctrl-appearance").addEventListener("vg:change", (e) => patchStorage("glass", { appearance: e.detail.value }));
 document.getElementById("ctrl-slider-style").addEventListener("vg:change", (e) => patchStorage("glass", { sliderStyle: e.detail.value }));
 document.getElementById("ctrl-scrollbar-style").addEventListener("vg:change", (e) => patchStorage("glass", { scrollbarStyle: e.detail.value }));
@@ -837,6 +865,7 @@ document.getElementById("kb-stream").addEventListener("vg:change", (e) => patchS
 document.getElementById("kb-settings").addEventListener("vg:change", (e) => patchStorage("keybinds", { settingsKey: e.detail.value }));
 
 bindSlider("ctrl-blur", "glass", "blur");
+bindSlider("ctrl-tex-op", "glass", "textureOpacity");
 bindSlider("ctrl-opacity", "glass", "opacity", 100);
 bindSlider("ctrl-rim", "glass", "rim");
 bindSlider("ctrl-radius", "glass", "radius");
@@ -932,7 +961,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.2.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.3.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");

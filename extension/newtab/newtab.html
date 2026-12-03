@@ -228,17 +228,29 @@
       </div>
 
       <div class="control">
-        <label>Color Preset (Works in Dark &amp; Light)</label>
-        <div class="preset-grid">
-          <button class="glass-btn small" data-preset="obsidian" type="button">Neutral</button>
-          <button class="glass-btn small" data-preset="slate" type="button">Slate</button>
-          <button class="glass-btn small" data-preset="ocean" type="button">Ocean</button>
-          <button class="glass-btn small" data-preset="violet" type="button">Violet</button>
-          <button class="glass-btn small" data-preset="emerald" type="button">Emerald</button>
-          <button class="glass-btn small" data-preset="amber" type="button">Amber</button>
-          <button class="glass-btn small" data-preset="rose" type="button">Rose</button>
-          <button class="glass-btn small" data-preset="mono" type="button">Mono</button>
-        </div>
+        <label>Aesthetic Presets (glass + texture + scene)</label>
+        <div class="preset-grid" id="preset-grid"></div>
+      </div>
+      </div>
+
+      <div class="control">
+        <label>Glass Type</label>
+        <div id="ctrl-glass-type" class="vg-select" data-value="frosted" data-options='[]'></div>
+      </div>
+
+      <div class="control">
+        <label>Surface Texture</label>
+        <div id="ctrl-texture" class="vg-select" data-value="grain" data-options='[]'></div>
+      </div>
+
+      <div class="control">
+        <label>Texture Intensity <span id="texop-val">30%</span></label>
+        <div id="ctrl-tex-op" class="vg-slider" data-min="0" data-max="100" data-value="30"></div>
+      </div>
+
+      <div class="control">
+        <label>Backdrop Scene</label>
+        <div id="ctrl-scene" class="vg-select" data-value="flat" data-options='[]'></div>
       </div>
 
       <div class="control">
@@ -448,6 +460,7 @@
   </aside>
 
   <script src="../styles/media-db.js"></script>
+  <script src="../styles/presets.js"></script>
   <script src="../styles/controls.js"></script>
   <script src="newtab.js"></script>
   <script src="../content/fx.js"></script>

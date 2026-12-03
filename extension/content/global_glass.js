@@ -1,4 +1,7 @@
 (() => {
+  // Platforms that ship their own dark mode and dense SPA UIs: never force-reskin the page body there
+  // (they get their own opt-in skin instead).
+  const PLATFORM_HOSTS = ["youtube.com", "twitch.tv", "discord.com", "kick.com"];
   const SKIN_CLASSES = ["vg-skin-twitch", "vg-skin-youtube", "vg-skin-discord", "vg-skin-kick"];
 
   function sync(state) {
@@ -9,12 +12,13 @@
     const excluded = Array.isArray(glass.excludedHosts) && glass.excludedHosts.includes(host);
 
     root.classList.toggle("vg-scrollbars", Boolean(mods.glassScrollbars));
-    root.classList.toggle("vg-global-reskin", Boolean(glass.globalReskin) && !excluded);
+    const onPlatform = PLATFORM_HOSTS.some((h) => host === h || host.endsWith("." + h));
+    root.classList.toggle("vg-global-reskin", Boolean(glass.globalReskin) && !excluded && !onPlatform);
     root.classList.toggle("vg-hide-clutter", Boolean(glass.hideClutter) && !excluded);
     root.classList.toggle("vg-smooth-anim", glass.smoothAnimations !== false);
 
     const yt = glass.youtube || {};
-    const onYt = host.includes("youtube.com") && !excluded;
+    const onYt = (host === "youtube.com" || host.endsWith(".youtube.com")) && !excluded;
     root.classList.toggle("vg-yt-no-shorts", onYt && Boolean(yt.hideShorts));
     root.classList.toggle("vg-yt-no-home", onYt && Boolean(yt.hideHomeFeed));
     root.classList.toggle("vg-yt-no-comments", onYt && Boolean(yt.hideComments));

@@ -9,14 +9,19 @@ window.VelvetGlass = window.VelvetGlass || {
   },
 
   applyTokens(glass) {
-    const root = document.documentElement.style;
-    root.setProperty("--vg-hue", String(glass?.hue ?? 272));
-    root.setProperty("--vg-blur", `${glass?.blur ?? 22}px`);
-    root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.18));
-    root.setProperty("--vg-rim", String((glass?.rim ?? 34) / 100));
-    root.setProperty("--vg-radius", `${glass?.radius ?? 22}px`);
-    root.setProperty("--vg-sat", `${glass?.saturation ?? 185}%`);
-    root.setProperty("--vg-glow", String(((glass?.glow ?? 40) / 100) * 0.45));
+    const rootEl = document.documentElement;
+    const root = rootEl.style;
+    root.setProperty("--vg-hue", String(glass?.hue ?? 220));
+    root.setProperty("--vg-blur", `${glass?.blur ?? 20}px`);
+    root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.72));
+    root.setProperty("--vg-rim", String((glass?.rim ?? 14) / 100));
+    root.setProperty("--vg-radius", `${glass?.radius ?? 16}px`);
+    root.setProperty("--vg-sat", `${glass?.saturation ?? 140}%`);
+    root.setProperty("--vg-glow", String(((glass?.glow ?? 0) / 100) * 0.45));
+    root.setProperty("--vg-tex-op", String(Math.max(0, Math.min(100, Number(glass?.textureOpacity ?? 30))) / 100));
+    // Texture + glass type for VelvetGlass UI injected into pages (palette, widgets)
+    rootEl.setAttribute("data-vg-glass", glass?.glassType || "frosted");
+    rootEl.setAttribute("data-vg-texture", glass?.texture || "none");
   },
 
   isAutoPanicHost(privacy) {

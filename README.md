@@ -39,7 +39,8 @@
 ---
 
 ## Core Capabilities
-- **Dark &amp; Light Frosted Themes**: Neutral Obsidian (Dark) and Porcelain (Light) modes with 8 adaptive color presets (*Neutral*, *Slate*, *Ocean*, *Violet*, *Emerald*, *Amber*, *Rose*, *Mono*) that work in both Dark and Light.
+- **15 Aesthetic Presets, each with its own glass + texture + scene**: *Neutral Obsidian*, *Slate Mist*, *Ocean Dew*, *Violet Dream*, *Emerald Moss*, *Amber Linen*, *Rose Quartz*, *Mono Carbon*, *Rainy Window*, *Dark Academia*, *Vapor Y2K*, *Brushed Steel*, *Neon Cyber*, *Sakura Milk* and *Aurora Veil* — all work in Dark and Light.
+- **Glass Selector**: 7 glass types (*Clear*, *Frosted*, *Smoked*, *Liquid*, *Acrylic*, *Prism / Iridescent*, *Milk*) and 12 pure-CSS surface textures (*Film Grain*, *Frost Crystals*, *Rain on Glass*, *Morning Dew*, *Woven Cloth*, *Soft Suede*, *Carbon Fiber*, *Brushed Metal*, *Paper Fibre*, *Crystal Facets*, *Silk Sheen*, *Fine Mesh Grid*) with an intensity slider, plus 8 gradient backdrop scenes (*Aurora*, *Dusk*, *Mesh Blobs*, *Spotlight*, *Horizon*, *Bloom*, *Noir*…).
 - **Zero Native Controls**: Custom pointer-drag sliders (4 styles: *Minimal*, *Pill*, *Segmented*, *Glow*), custom popover dropdowns, custom pill switches, and custom scrollbars (*Minimal*, *Pill*, *Edge*, *Hidden*).
 - **Zero-Clutter Hover Sidebar**: Topbar-free canvas with a left-edge hover-reveal rail for *Studio*, *Dark/Light*, *Add Card*, *Zen Mode*, *Stream-Safe*, *Panic Veil*, and *About &amp; Health*.
 - **Full Card &amp; Layout Freedom**: Remove any built-in or custom card, add unlimited **Notes**, **Counter/Goal**, and **Quick Link** cards, switch between **Grid** (drag-to-reorder) and **Freeform** (move anywhere) layouts, or save 3 **Workspace Profile Slots** (*Focus*, *Stream*, *Chill*).
@@ -48,12 +49,15 @@
   - Loop `.mp4`/`.webm` video wallpapers with playback speed (`0.5x`, `1.0x`, `1.25x`), dim, and blur controls.
   - **Custom Cursor Engine** (*Precision Dot*, *Minimal Ring*, *Crosshair*, *Custom Image URL*) with per-page scope (`All Websites`, `Custom Pages Only`, `New Tab Only`) and Click FX.
   - **Picture-in-Picture (PiP)** toggle via Command Palette (`Alt+Space` / `Alt+Shift+K`) for any playing video.
-- **YouTube &amp; Platform Customization**: Granular YouTube toggles (*Hide Shorts*, *Hide Home Feed*, *Hide Comments*, *Hide Related Sidebar*, *Minimal Glass Header*), platform skins for **Twitch**, **YouTube**, **Discord Web**, and **Kick**, plus per-site Custom CSS.
+- **YouTube &amp; Platform Customization** *(every toggle is opt-in and never disables the site)*: Granular YouTube toggles (*Hide Shorts*, *Hide Home Feed*, *Hide Comments*, *Hide Related Sidebar*, *Minimal Glass Header*), platform skins for **Twitch**, **YouTube**, **Discord Web**, and **Kick**, plus per-site Custom CSS.
 - **Live Privacy &amp; Link Shield**:
   - Instant **Panic Veil** (`Escape` on New Tab / `Alt+Shift+P` globally) + **Stream-Safe Auto-Panic** (`Insert` on New Tab).
   - Auto-blur for emails, IPv4 addresses, API keys/JWTs, Discord Web DMs, and custom user keywords.
   - Phishing &amp; lookalike domain scanner for chat and web links.
 - **Opt-In Backend Auto-Updater**: Disabled by default. When enabled in **Studio**, `background.js` checks `api.github.com/repos/p4inz-code/velvetglass/releases/latest` using explicit `optional_host_permissions`.
+
+## Safe on YouTube, Discord & Twitch
+VelvetGlass never rewrites the DOM of sites it enhances: Privacy Blur uses the CSS Custom Highlight API (no wrapped text nodes), the global reskin skips platform sites, no `backdrop-filter` is applied to structural elements, the custom cursor steps aside in fullscreen video, and *Hide Platform Clutter* is off by default (upgrading from ≤1.2 resets it once). `tests/audit.py` enforces these guards.
 
 ## Keybinds
 

@@ -146,6 +146,12 @@
     }
   }, { passive: true });
 
+  // Never hide the native cursor while a page element (e.g. a YouTube player) is fullscreen:
+  // our cursor element lives outside the fullscreen subtree and would be invisible.
+  document.addEventListener("fullscreenchange", () => {
+    document.documentElement.classList.toggle("vg-fs", Boolean(document.fullscreenElement));
+  });
+
   const applyFx = (fx) => {
     fxState = { ...fxState, ...(fx || {}) };
     syncGlow();

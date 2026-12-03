@@ -15,6 +15,8 @@ function applyTokens(glass) {
   root.setProperty("--vg-opacity", String(glass?.opacity ?? 0.72));
   root.setProperty("--vg-rim", String((glass?.rim ?? 14) / 100));
   root.setProperty("--vg-radius", `${glass?.radius ?? 16}px`);
+  root.setProperty("--vg-tint", `${glass?.tint ?? 10}%`);
+  VGPresets.applyAttrs(glass);
 }
 
 async function renderTabs() {

@@ -38,28 +38,12 @@ html.vg-global-reskin ::selection {
   color: #ffffff;
 }
 
-html.vg-global-reskin header,
-html.vg-global-reskin nav,
-html.vg-global-reskin aside,
-html.vg-global-reskin [role="dialog"],
-html.vg-global-reskin [class*="modal" i],
-html.vg-global-reskin [class*="popover" i] {
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-}
+/* NOTE: no backdrop-filter on header/nav/dialog/modal — it creates a containing block that breaks fixed-position menus on SPA sites. */
 
-/* Privacy Blur */
-.vg-blur {
-  filter: blur(7px) !important;
-  background: hsla(var(--vg-hue), 45%, 18%, 0.45);
-  border-radius: 5px;
-  padding: 0 4px;
-  transition: filter 0.16s ease;
-  user-select: none;
-}
-
-html.vg-alt-peek .vg-blur:hover {
-  filter: blur(0px) !important;
+/* Privacy Blur — CSS Custom Highlight API: zero DOM mutation, safe on YouTube/Discord/React apps */
+::highlight(vg-blur) {
+  color: transparent;
+  text-shadow: 0 0 9px rgba(170, 178, 196, 0.95);
 }
 
 html.vg-blur-discord-dms [aria-label*="Direct Messages" i],
@@ -238,11 +222,9 @@ html.vg-skin-twitch .side-nav__overlay-wrapper {
   backdrop-filter: blur(var(--vg-blur)) saturate(180%) !important;
 }
 
-html.vg-skin-youtube #masthead-container,
-html.vg-skin-youtube ytd-mini-guide-renderer,
-html.vg-skin-youtube yt-live-chat-renderer {
-  background: hsla(var(--vg-hue), 42%, 10%, 0.74) !important;
-  backdrop-filter: blur(var(--vg-blur)) saturate(180%) !important;
+html[dark].vg-skin-youtube #masthead-container,
+html[dark].vg-skin-youtube ytd-mini-guide-renderer {
+  background: hsla(var(--vg-hue), 30%, 8%, 0.82) !important;
 }
 
 html.vg-skin-discord [class*="sidebar_"],
@@ -421,7 +403,7 @@ html.vg-hide-clutter.vg-skin-twitch [data-a-target="side-nav-bar"] {
 
 /* Smooth Page & Tab Animations */
 html.vg-smooth-anim body {
-  animation: vgPageIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: vgPageIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes vgPageIn {
@@ -448,10 +430,13 @@ html.vg-yt-no-related #secondary-inner #related {
   display: none !important;
 }
 
-html.vg-yt-min-header #masthead-container {
-  background: rgba(11, 12, 16, 0.72) !important;
-  backdrop-filter: blur(18px) saturate(160%) !important;
+html[dark].vg-yt-min-header #masthead-container {
+  background: rgba(11, 12, 16, 0.78) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html:not([dark]).vg-yt-min-header #masthead-container {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 
 .vg-click-crosshair {
@@ -468,13 +453,17 @@ html.vg-yt-min-header #masthead-container {
 }
 
 /* Custom Cursor Engine */
-html.vg-custom-cursor,
-html.vg-custom-cursor * {
+html.vg-custom-cursor:not(.vg-fs),
+html.vg-custom-cursor:not(.vg-fs) * {
   cursor: none !important;
 }
 
-html.vg-custom-cursor-img,
-html.vg-custom-cursor-img * {
+html.vg-fs #vg-custom-cursor {
+  display: none !important;
+}
+
+html.vg-custom-cursor-img:not(.vg-fs),
+html.vg-custom-cursor-img:not(.vg-fs) * {
   cursor: var(--vg-cursor-img, auto) !important;
 }
 
@@ -542,15 +531,18 @@ html.vg-yt-no-endscreens .ytp-endscreen-content {
   display: none !important;
 }
 
-html.vg-yt-cinema-dim ytd-watch-flexy #below,
-html.vg-yt-cinema-dim ytd-watch-flexy #secondary,
-html.vg-yt-cinema-dim #masthead-container {
-  opacity: 0.22 !important;
-  transition: opacity 0.25s ease !important;
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #below,
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #secondary,
+html.vg-yt-cinema-dim:has(ytd-watch-flexy:not([hidden])) #masthead-container {
+  opacity: 0.38;
+  transition: opacity 0.25s ease;
 }
 
-html.vg-yt-cinema-dim ytd-watch-flexy #below:hover,
-html.vg-yt-cinema-dim ytd-watch-flexy #secondary:hover,
-html.vg-yt-cinema-dim #masthead-container:hover {
-  opacity: 1 !important;
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #below:hover,
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #below:focus-within,
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #secondary:hover,
+html.vg-yt-cinema-dim ytd-watch-flexy:not([hidden]) #secondary:focus-within,
+html.vg-yt-cinema-dim:has(ytd-watch-flexy:not([hidden])) #masthead-container:hover,
+html.vg-yt-cinema-dim:has(ytd-watch-flexy:not([hidden])) #masthead-container:focus-within {
+  opacity: 1;
 }
