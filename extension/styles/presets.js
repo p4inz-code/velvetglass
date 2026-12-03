@@ -32,6 +32,7 @@ window.VGPresets = (() => {
   const SCENES = {
     flat:      "Clean Flat",
     bokeh:     "Night Bokeh",
+    starry:    "Starry Night (moon & stars)",
     aurora:    "Aurora Glow",
     dusk:      "Dusk Gradient",
     mesh:      "Mesh Blobs",
@@ -49,8 +50,37 @@ window.VGPresets = (() => {
     academia: "Dark Academia (gold frames, serif)",
     window:   "Rainy Window (pane frames)",
     y2k:      "Y2K Chrome (title-bar windows)",
-    terminal: "Terminal (mono, scanlines)"
+    terminal: "Terminal (mono, scanlines)",
+    hud:      "Gamer HUD (corner brackets, neon edges)",
+    scrapbook:"Scrapbook (stickers, tape, tilt)"
   };
+
+
+  // Palettes: pure colour sets. They mix freely with any look / glass / texture / scene.
+  // hue = primary, hue2 = secondary, tint = colour intensity, depth = background darkness (0 deep .. 100 pale), glow = neon edge.
+  const PALETTES = {
+    obsidian:  { label: "Neutral Obsidian",   hue: 220, hue2: 250, tint: 8,  depth: 35, glow: 0,  appearance: "dark" },
+    girly:     { label: "Pink Girly",         hue: 328, hue2: 345, tint: 72, depth: 12, glow: 8,  appearance: "light" },
+    coquette:  { label: "Coquette Blush",     hue: 346, hue2: 22,  tint: 55, depth: 8,  glow: 0,  appearance: "light" },
+    bubblegum: { label: "Bubblegum Pop",      hue: 318, hue2: 190, tint: 80, depth: 14, glow: 12, appearance: "light" },
+    borahae:   { label: "Borahae Lilac (BTS)",hue: 262, hue2: 286, tint: 58, depth: 10, glow: 6,  appearance: "light" },
+    armynight: { label: "ARMY Night Purple",  hue: 266, hue2: 292, tint: 62, depth: 38, glow: 22, appearance: "dark" },
+    violet:    { label: "Royal Violet",       hue: 272, hue2: 300, tint: 55, depth: 30, glow: 14, appearance: "dark" },
+    darkviolet:{ label: "Darkest Violet",     hue: 276, hue2: 296, tint: 78, depth: 4,  glow: 18, appearance: "dark" },
+    gamer:     { label: "Neon Gamer",         hue: 285, hue2: 185, tint: 85, depth: 8,  glow: 60, appearance: "dark" },
+    toxic:     { label: "Toxic Green",        hue: 132, hue2: 168, tint: 75, depth: 8,  glow: 50, appearance: "dark" },
+    crimson:   { label: "Crimson Ops",        hue: 352, hue2: 18,  tint: 70, depth: 8,  glow: 40, appearance: "dark" },
+    ocean:     { label: "Deep Ocean",         hue: 200, hue2: 172, tint: 60, depth: 24, glow: 14, appearance: "dark" },
+    sunset:    { label: "Sunset Peach",       hue: 18,  hue2: 330, tint: 70, depth: 14, glow: 6,  appearance: "light" },
+    matcha:    { label: "Matcha Cream",       hue: 98,  hue2: 62,  tint: 40, depth: 12, glow: 0,  appearance: "light" },
+    mono:      { label: "Mono Ink",           hue: 0,   hue2: 0,   tint: 0,  depth: 30, glow: 0,  appearance: "dark" }
+  };
+
+  function palettePatch(key) {
+    const p = PALETTES[key];
+    if (!p) return null;
+    return { presetName: "custom", palette: key, hue: p.hue, hue2: p.hue2, tint: p.tint, depth: p.depth, glow: p.glow, appearance: p.appearance };
+  }
 
   const base = { tint: 30, radius: 16, font: "system", fontWeight: "500", canvasPreset: "none" };
 
@@ -70,6 +100,14 @@ window.VGPresets = (() => {
     steel:    { name: "Brushed Steel",    hue: 210, ...base, tint: 10, radius: 10, glassType: "acrylic", texture: "brushed", textureOpacity: 60, scene: "horizon", look: "classic" },
     cyber:    { name: "Neon Cyber",       hue: 168, ...base, tint: 70, radius: 4,  glassType: "smoked",  texture: "mesh",    textureOpacity: 55, scene: "mesh",     canvasPreset: "grid", font: "mono", look: "terminal" },
     sakura:   { name: "Sakura Milk",      hue: 335, ...base, tint: 40, radius: 28, glassType: "milk",    texture: "paper",   textureOpacity: 40, scene: "bloom", look: "soft", appearance: "light" },
+    borahae:  { name: "Borahae Dream",    palette: "borahae",   ...base, radius: 26, glassType: "milk",    texture: "silk",    textureOpacity: 45, scene: "starry",    look: "scrapbook" },
+    armynight:{ name: "ARMY Night",       palette: "armynight", ...base, radius: 20, glassType: "liquid",  texture: "grain",   textureOpacity: 35, scene: "starry",    look: "pearl" },
+    girly:    { name: "Pink Girly",       palette: "girly",     ...base, radius: 28, glassType: "milk",    texture: "dew",     textureOpacity: 50, scene: "bloom",     look: "scrapbook" },
+    coquette: { name: "Coquette Blush",   palette: "coquette",  ...base, radius: 26, glassType: "clear",   texture: "paper",   textureOpacity: 45, scene: "bloom",     look: "soft", font: "script" },
+    darkviolet:{ name: "Darkest Violet",  palette: "darkviolet",...base, radius: 18, glassType: "smoked",  texture: "grain",   textureOpacity: 40, scene: "spotlight", look: "pearl" },
+    gamer:    { name: "Neon Gamer HUD",   palette: "gamer",     ...base, radius: 4,  glassType: "smoked",  texture: "mesh",    textureOpacity: 50, scene: "mesh",      look: "hud", font: "grotesk", canvasPreset: "grid" },
+    rgbflow:  { name: "RGB Flow",         palette: "gamer",     ...base, radius: 10, glassType: "prism",   texture: "carbon",  textureOpacity: 45, scene: "aurora",    look: "hud", font: "grotesk", hueCycle: 35 },
+    toxic:    { name: "Toxic Ops",        palette: "toxic",     ...base, radius: 2,  glassType: "smoked",  texture: "carbon",  textureOpacity: 50, scene: "noir",      look: "hud", font: "mono" },
     aurora:   { name: "Aurora Veil",      hue: 172, ...base, tint: 55, radius: 22, glassType: "liquid",  texture: "grain",   textureOpacity: 40, scene: "aurora",   canvasPreset: "aurora", look: "pearl" }
   };
 
@@ -78,13 +116,18 @@ window.VGPresets = (() => {
     const p = PRESETS[key];
     if (!p) return null;
     const g = GLASS_TYPES[p.glassType] || GLASS_TYPES.frosted;
+    const pal = p.palette ? PALETTES[p.palette] : null;
     return {
       presetName: key,
-      hue: p.hue, tint: p.tint, radius: p.radius,
+      palette: p.palette || "custom",
+      hue: pal ? pal.hue : p.hue, hue2: pal ? pal.hue2 : (p.hue + 50) % 360,
+      tint: pal ? pal.tint : p.tint, depth: pal ? pal.depth : 35, glow: pal ? pal.glow : 0,
+      radius: p.radius,
       blur: g.blur, opacity: g.opacity, saturation: g.saturation, rim: g.rim,
       glassType: p.glassType, texture: p.texture, textureOpacity: p.textureOpacity, scene: p.scene,
-      canvasPreset: p.canvasPreset, font: p.font, fontWeight: p.fontWeight, look: p.look || "classic",
-      ...(p.appearance ? { appearance: p.appearance } : {})
+      canvasPreset: p.canvasPreset || "none", font: p.font || "system", fontWeight: p.fontWeight || "500",
+      look: p.look || "classic", hueCycle: p.hueCycle || 0,
+      ...(pal ? { appearance: pal.appearance } : (p.appearance ? { appearance: p.appearance } : {}))
     };
   }
 
@@ -101,8 +144,13 @@ window.VGPresets = (() => {
     el.setAttribute("data-vg-texture", TEXTURES[glass?.texture] ? glass.texture : "none");
     el.setAttribute("data-vg-look", LOOKS[glass?.look] ? glass.look : "classic");
     el.setAttribute("data-vg-scene", SCENES[glass?.scene] ? glass.scene : "flat");
+    const dark = glass?.appearance !== "light";
+    const depth = Math.max(0, Math.min(100, Number(glass?.depth ?? 35)));
+    el.style.setProperty("--vg-sb", dark ? `${(2 + depth * 0.12).toFixed(1)}%` : `${(99 - depth * 0.16).toFixed(1)}%`);
+    el.style.setProperty("--vg-hue2", String(glass?.hue2 ?? (((glass?.hue ?? 220) + 50) % 360)));
+    el.style.setProperty("--vg-glow", String(Math.max(0, Math.min(100, Number(glass?.glow ?? 0))) / 100));
     el.style.setProperty("--vg-tex-op", String(Math.max(0, Math.min(100, Number(glass?.textureOpacity ?? 30))) / 100));
   }
 
-  return { GLASS_TYPES, TEXTURES, SCENES, LOOKS, PRESETS, presetPatch, glassPatch, applyAttrs };
+  return { GLASS_TYPES, TEXTURES, SCENES, LOOKS, PALETTES, palettePatch, PRESETS, presetPatch, glassPatch, applyAttrs };
 })();

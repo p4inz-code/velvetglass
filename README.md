@@ -59,6 +59,9 @@
 ## Looks (new in 1.4)
 Presets now change *structure*, not just paint — informed by recurring Pinterest desktop/start-page aesthetics: **Pearl Pill**, **Soft Widgets**, **Dark Academia** (gold double frames, serif, collage tilt), **Rainy Window** (pane mullions over night bokeh), **Y2K Chrome** (title-bar windows, chrome clock) and **Terminal** (mono, scanlines). New installs start **minimal** (clock · search · dock); widgets are opt-in.
 
+## Theme Builder (new in 1.5) — everything mixes with everything
+Researched from Pinterest boards (BTS/borahae, gaming HUDs, coquette/pink, dark violet, rainy windows, Y2K, academia). Six independent layers: **Palette** (15 colour sets: *Pink Girly*, *Coquette Blush*, *Bubblegum*, *Borahae Lilac (BTS)*, *ARMY Night*, *Royal Violet*, *Darkest Violet*, *Neon Gamer*, *Toxic*, *Crimson*, …) · **Look** (9 structures incl. *Gamer HUD* and *Scrapbook*) · **Glass** (7) · **Texture** (12) · **Scene** (10, incl. *Starry Night*) · **Type** (9 fonts incl. script, rounded, display, retro). Fine controls: secondary hue, colour intensity, depth (deep → pale), neon glow and an animated **RGB hue cycle**. 23 one-click theme packs combine them.
+
 ## Hardened auto-updater (opt-in)
 ETag conditional requests, exponential backoff, GitHub rate-limit awareness, draft/pre-release filtering, repo-pinned release/asset URLs, a **NEW** toolbar badge, release-notes tooltip, direct download link and *Skip this version*. Chrome cannot self-update unpacked builds, so it downloads and tells you to replace the folder and reload.
 

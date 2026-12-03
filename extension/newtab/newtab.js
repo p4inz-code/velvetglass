@@ -12,7 +12,11 @@ const FONT_MAP = {
   inter: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
   grotesk: '"Space Grotesk", "Segoe UI", system-ui, sans-serif',
   mono: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
-  serif: 'Georgia, "Times New Roman", serif'
+  serif: 'Georgia, "Times New Roman", serif',
+  script: '"Segoe Script", "Bradley Hand", "Brush Script MT", cursive',
+  rounded: 'ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable", system-ui, sans-serif',
+  display: '"Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif',
+  retro: '"Courier New", Courier, monospace'
 };
 
 const TRACKING_MAP = { tight: "-0.02em", normal: "0em", wide: "0.03em" };
@@ -190,6 +194,23 @@ function applyGlassVars(glass, nt) {
     } else bg.style.backgroundImage = "";
   }
   syncCanvasFx(glass?.canvasPreset || "none", glass?.hue ?? 220);
+  syncHueCycle(glass);
+}
+
+// RGB hue cycle: animates the primary + secondary hue (display only, never written to storage)
+let hueCycleTimer = null;
+function syncHueCycle(glass) {
+  if (hueCycleTimer) { clearInterval(hueCycleTimer); hueCycleTimer = null; }
+  const speed = Number(glass?.hueCycle || 0);
+  if (!speed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const h1 = Number(glass?.hue ?? 220), h2 = Number(glass?.hue2 ?? h1 + 50);
+  const t0 = performance.now();
+  hueCycleTimer = setInterval(() => {
+    const d = ((performance.now() - t0) / 1000) * speed * 0.9;
+    const rs = document.documentElement.style;
+    rs.setProperty("--vg-hue", ((h1 + d) % 360).toFixed(1));
+    rs.setProperty("--vg-hue2", ((h2 + d) % 360).toFixed(1));
+  }, 100);
 }
 
 const BRAND_SVGS = {
@@ -513,6 +534,12 @@ function renderAll() {
   VGControls.setSwitch(document.getElementById("nt-global-reskin"), glass.globalReskin);
 
   document.querySelectorAll("[data-preset]").forEach((btn) => btn.classList.toggle("active", btn.dataset.preset === (glass.presetName || "obsidian")));
+  VGControls.setSelect(document.getElementById("ctrl-palette"), glass.palette || "custom");
+  VGControls.setSlider(document.getElementById("ctrl-hue2"), glass.hue2 ?? 260); document.getElementById("hue2-val").textContent = `${Math.round(glass.hue2 ?? 260)}°`;
+  VGControls.setSlider(document.getElementById("ctrl-tint"), glass.tint ?? 10); document.getElementById("tint-val").textContent = `${glass.tint ?? 10}%`;
+  VGControls.setSlider(document.getElementById("ctrl-depth"), glass.depth ?? 35); document.getElementById("depth-val").textContent = `${glass.depth ?? 35}%`;
+  VGControls.setSlider(document.getElementById("ctrl-glow"), glass.glow ?? 0); document.getElementById("glow-val").textContent = `${glass.glow ?? 0}%`;
+  VGControls.setSlider(document.getElementById("ctrl-hue-cycle"), glass.hueCycle ?? 0); document.getElementById("huecycle-val").textContent = glass.hueCycle ? `${glass.hueCycle}` : "Off";
   VGControls.setSelect(document.getElementById("ctrl-look"), glass.look || "classic");
   VGControls.setSelect(document.getElementById("ctrl-glass-type"), glass.glassType || "frosted");
   VGControls.setSelect(document.getElementById("ctrl-texture"), glass.texture || "none");
@@ -588,6 +615,7 @@ async function runHealthCheck() {
 }
 
 const toOptions = (map) => JSON.stringify(Object.entries(map).map(([value, v]) => ({ value, label: typeof v === "string" ? v : v.label })));
+document.getElementById("ctrl-palette").dataset.options = JSON.stringify([{ value: "custom", label: "Custom (my own mix)" }, ...Object.entries(VGPresets.PALETTES).map(([value, p]) => ({ value, label: p.label }))]);
 document.getElementById("ctrl-look").dataset.options = toOptions(VGPresets.LOOKS);
 document.getElementById("ctrl-glass-type").dataset.options = toOptions(VGPresets.GLASS_TYPES);
 document.getElementById("ctrl-texture").dataset.options = toOptions(VGPresets.TEXTURES);
@@ -837,6 +865,7 @@ document.querySelectorAll("[data-preset]").forEach((btn) => {
   });
 });
 
+document.getElementById("ctrl-palette").addEventListener("vg:change", (e) => { const patch = VGPresets.palettePatch(e.detail.value); if (patch) patchStorage("glass", patch); });
 document.getElementById("ctrl-look").addEventListener("vg:change", (e) => patchStorage("glass", { look: e.detail.value, presetName: "custom" }));
 const setWidgets = (on) => patchStorage("newtab", { showTimer: on, showNotes: on, showGoal: on, showAmbient: on, showShield: on });
 document.getElementById("btn-layout-minimal").addEventListener("click", () => setWidgets(false));
@@ -875,6 +904,11 @@ document.getElementById("kb-stream").addEventListener("vg:change", (e) => patchS
 document.getElementById("kb-settings").addEventListener("vg:change", (e) => patchStorage("keybinds", { settingsKey: e.detail.value }));
 
 bindSlider("ctrl-blur", "glass", "blur");
+bindSlider("ctrl-hue2", "glass", "hue2");
+bindSlider("ctrl-tint", "glass", "tint");
+bindSlider("ctrl-depth", "glass", "depth");
+bindSlider("ctrl-glow", "glass", "glow");
+bindSlider("ctrl-hue-cycle", "glass", "hueCycle");
 bindSlider("ctrl-tex-op", "glass", "textureOpacity");
 bindSlider("ctrl-opacity", "glass", "opacity", 100);
 bindSlider("ctrl-rim", "glass", "rim");
@@ -973,7 +1007,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.4.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.5.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");

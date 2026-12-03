@@ -121,6 +121,12 @@ def check_presets_and_textures():
             if kind == "scene" and k == "flat":
                 continue
             assert f'data-vg-{kind}="{k}"' in css, f"liquid-glass.css missing data-vg-{kind}=\"{k}\""
+    pals = cat["PALETTES"]
+    assert len(pals) >= 12, "need a broad palette range (pink girly .. darkest violet .. neon gamer)"
+    for k, pal in pals.items():
+        assert all(x in pal for x in ("hue", "hue2", "tint", "depth", "glow", "appearance")), f"palette {k} incomplete"
+    for key, p in presets.items():
+        assert not p.get("palette") or p["palette"] in pals, f"preset {key}: unknown palette"
     looks = cat["LOOKS"]
     with open(os.path.join(EXT_DIR, "newtab", "looks.css"), "r", encoding="utf-8") as f:
         looks_css = f.read()

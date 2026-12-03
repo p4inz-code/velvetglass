@@ -17,7 +17,7 @@ html[data-theme="dark"] {
   --vg-card-pad: 18px;
   --vg-grid-gap: 16px;
 
-  --vg-canvas: hsl(var(--vg-hue), var(--vg-tint), 5%);
+  --vg-canvas: hsl(var(--vg-hue), var(--vg-tint), calc(var(--vg-sb, 6%) - 1%));
   --vg-canvas-grad: radial-gradient(circle at 50% 0%, hsl(var(--vg-hue), var(--vg-tint), 11%) 0%, hsl(var(--vg-hue), var(--vg-tint), 5%) 72%);
   --vg-surface: hsla(var(--vg-hue), var(--vg-tint), 11%, var(--vg-opacity));
   --vg-surface-elevated: hsla(var(--vg-hue), var(--vg-tint), 14%, 0.94);
@@ -38,7 +38,7 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
-  --vg-canvas: hsl(var(--vg-hue), calc(var(--vg-tint) * 0.7), 96%);
+  --vg-canvas: hsl(var(--vg-hue), calc(var(--vg-tint) * 0.7), calc(var(--vg-sb, 95%) + 1%));
   --vg-canvas-grad: radial-gradient(circle at 50% 0%, hsl(var(--vg-hue), calc(var(--vg-tint) * 0.5), 99%) 0%, hsl(var(--vg-hue), calc(var(--vg-tint) * 0.75), 92%) 78%);
   --vg-surface: hsla(var(--vg-hue), calc(var(--vg-tint) * 0.65), 98%, var(--vg-opacity));
   --vg-surface-elevated: hsla(var(--vg-hue), calc(var(--vg-tint) * 0.5), 99%, 0.96);
@@ -56,15 +56,15 @@ html[data-theme="light"] {
 }
 
 /* Glass type sheen layer (set per html[data-vg-glass]) sits above the tinted surface */
-:root { --vg-sheen: linear-gradient(transparent, transparent); --vg-sl: 46%; --vg-sb: 6%; --vg-tex-op: 0.3; --vg-tex-blend: overlay; --vg-tex-size: auto; --vg-tex-img: none; }
+:root { --vg-hue2: 260; --vg-glow: 0; --vg-glowshadow: 0 0 calc(var(--vg-glow) * 38px) hsla(var(--vg-hue), 100%, 62%, calc(var(--vg-glow) * 0.55)); --vg-sheen: linear-gradient(transparent, transparent); --vg-sl: 46%; --vg-sb: 6%; --vg-tex-op: 0.3; --vg-tex-blend: overlay; --vg-tex-size: auto; --vg-tex-img: none; }
 html[data-theme="light"] { --vg-sl: 72%; --vg-sb: 95%; }
 
 .vg-liquid-card {
   background: var(--vg-sheen), var(--vg-surface);
   backdrop-filter: blur(var(--vg-blur)) saturate(var(--vg-sat));
   -webkit-backdrop-filter: blur(var(--vg-blur)) saturate(var(--vg-sat));
-  border: 1px solid var(--vg-border);
-  box-shadow: var(--vg-specular), var(--vg-shadow);
+  border: 1px solid color-mix(in srgb, hsl(var(--vg-hue) 100% 68%) calc(var(--vg-glow) * 70%), var(--vg-border));
+  box-shadow: var(--vg-specular), var(--vg-shadow), var(--vg-glowshadow);
   border-radius: var(--vg-radius);
   color: var(--vg-text);
   font-family: var(--vg-font);
@@ -476,21 +476,21 @@ html[data-vg-glass="prism"] .vg-liquid-card::after {
 html[data-vg-scene="aurora"] {
   --vg-canvas-grad:
     radial-gradient(60% 46% at 14% 0%, hsla(var(--vg-hue), 85%, var(--vg-sl), .5), transparent 70%),
-    radial-gradient(56% 44% at 88% 8%, hsla(calc(var(--vg-hue) + 60), 85%, var(--vg-sl), .42), transparent 70%),
+    radial-gradient(56% 44% at 88% 8%, hsla(var(--vg-hue2), 85%, var(--vg-sl), .42), transparent 70%),
     radial-gradient(70% 50% at 50% 108%, hsla(calc(var(--vg-hue) - 50), 80%, var(--vg-sl), .4), transparent 72%),
     hsl(var(--vg-hue), 24%, var(--vg-sb));
 }
 html[data-vg-scene="dusk"] {
   --vg-canvas-grad:
-    radial-gradient(70% 38% at 50% 104%, hsla(calc(var(--vg-hue) + 50), 95%, calc(var(--vg-sl) + 8%), .55), transparent 72%),
+    radial-gradient(70% 38% at 50% 104%, hsla(var(--vg-hue2), 95%, calc(var(--vg-sl) + 8%), .55), transparent 72%),
     linear-gradient(172deg, hsl(calc(var(--vg-hue) + 24), 46%, calc(var(--vg-sb) + 7%)) 0%, hsl(var(--vg-hue), 38%, calc(var(--vg-sb) + 2%)) 55%, hsl(calc(var(--vg-hue) - 20), 40%, var(--vg-sb)) 100%);
 }
 html[data-vg-scene="mesh"] {
   --vg-canvas-grad:
     radial-gradient(34% 40% at 8% 12%, hsla(var(--vg-hue), 90%, var(--vg-sl), .5), transparent 70%),
-    radial-gradient(36% 42% at 92% 18%, hsla(calc(var(--vg-hue) + 70), 90%, var(--vg-sl), .45), transparent 70%),
-    radial-gradient(40% 44% at 78% 94%, hsla(calc(var(--vg-hue) + 150), 90%, var(--vg-sl), .4), transparent 70%),
-    radial-gradient(38% 42% at 14% 88%, hsla(calc(var(--vg-hue) - 70), 90%, var(--vg-sl), .42), transparent 70%),
+    radial-gradient(36% 42% at 92% 18%, hsla(var(--vg-hue2), 90%, var(--vg-sl), .45), transparent 70%),
+    radial-gradient(40% 44% at 78% 94%, hsla(var(--vg-hue), 95%, var(--vg-sl), .4), transparent 70%),
+    radial-gradient(38% 42% at 14% 88%, hsla(var(--vg-hue2), 95%, var(--vg-sl), .42), transparent 70%),
     hsl(var(--vg-hue), 22%, var(--vg-sb));
 }
 html[data-vg-scene="spotlight"] {
@@ -500,13 +500,13 @@ html[data-vg-scene="spotlight"] {
 }
 html[data-vg-scene="horizon"] {
   --vg-canvas-grad:
-    linear-gradient(180deg, transparent 52%, hsla(var(--vg-hue), 70%, var(--vg-sl), .26) 78%, hsla(calc(var(--vg-hue) + 30), 80%, var(--vg-sl), .4) 100%),
+    linear-gradient(180deg, transparent 52%, hsla(var(--vg-hue), 70%, var(--vg-sl), .26) 78%, hsla(var(--vg-hue2), 80%, var(--vg-sl), .4) 100%),
     hsl(var(--vg-hue), 20%, var(--vg-sb));
 }
 html[data-vg-scene="bloom"] {
   --vg-canvas-grad:
     radial-gradient(44% 46% at 30% 30%, hsla(var(--vg-hue), 85%, var(--vg-sl), .36), transparent 70%),
-    radial-gradient(40% 44% at 72% 64%, hsla(calc(var(--vg-hue) + 40), 85%, var(--vg-sl), .32), transparent 70%),
+    radial-gradient(40% 44% at 72% 64%, hsla(var(--vg-hue2), 85%, var(--vg-sl), .32), transparent 70%),
     radial-gradient(30% 34% at 80% 14%, hsla(calc(var(--vg-hue) - 40), 85%, var(--vg-sl), .26), transparent 70%),
     hsl(var(--vg-hue), 20%, var(--vg-sb));
 }
@@ -519,6 +519,26 @@ html[data-vg-scene="bokeh"] {
     radial-gradient(10% 14% at 72% 72%, hsla(45, 100%, 60%, .45), transparent 70%),
     radial-gradient(7% 10% at 88% 84%, hsla(330, 80%, 62%, .35), transparent 70%),
     linear-gradient(180deg, hsl(var(--vg-hue), 30%, calc(var(--vg-sb) + 2%)) 0%, hsl(calc(var(--vg-hue) + 10), 34%, calc(var(--vg-sb) + 6%)) 100%);
+}
+html[data-vg-scene="starry"] {
+  --vg-canvas-grad:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent 60%), radial-gradient(1px 1px at 27% 8%, #fff, transparent 60%),
+    radial-gradient(1.6px 1.6px at 41% 24%, #fff, transparent 60%), radial-gradient(1px 1px at 58% 12%, #fff, transparent 60%),
+    radial-gradient(1.3px 1.3px at 73% 28%, #fff, transparent 60%), radial-gradient(1.8px 1.8px at 88% 14%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 8% 46%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 34% 52%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 64% 44%, #fff, transparent 60%), radial-gradient(1px 1px at 92% 50%, #fff, transparent 60%),
+    radial-gradient(7% 9% at 82% 18%, hsla(var(--vg-hue2), 90%, 92%, .75) 0 28%, hsla(var(--vg-hue2), 90%, 80%, .22) 40%, transparent 70%),
+    radial-gradient(70% 45% at 20% 105%, hsla(var(--vg-hue2), 80%, var(--vg-sl), .45), transparent 70%),
+    radial-gradient(60% 40% at 90% 100%, hsla(var(--vg-hue), 85%, var(--vg-sl), .4), transparent 70%),
+    linear-gradient(180deg, hsl(calc(var(--vg-hue) + 10), 46%, calc(var(--vg-sb) + 4%)) 0%, hsl(var(--vg-hue), 40%, calc(var(--vg-sb) + 9%)) 100%);
+}
+html[data-theme="light"][data-vg-scene="starry"] {
+  --vg-canvas-grad:
+    radial-gradient(1.4px 1.4px at 12% 18%, hsl(var(--vg-hue), 60%, 70%), transparent 60%), radial-gradient(1.6px 1.6px at 41% 24%, hsl(var(--vg-hue), 60%, 70%), transparent 60%),
+    radial-gradient(1.3px 1.3px at 73% 28%, hsl(var(--vg-hue2), 60%, 70%), transparent 60%), radial-gradient(1.8px 1.8px at 88% 14%, hsl(var(--vg-hue), 60%, 70%), transparent 60%),
+    radial-gradient(8% 11% at 82% 18%, #fff 0 25%, hsla(var(--vg-hue2), 90%, 90%, .6) 45%, transparent 72%),
+    radial-gradient(80% 50% at 18% 108%, hsla(var(--vg-hue2), 85%, 78%, .6), transparent 70%),
+    linear-gradient(180deg, hsl(var(--vg-hue), 70%, 88%) 0%, hsl(calc(var(--vg-hue) + 14), 80%, 94%) 100%);
 }
 html[data-vg-scene="noir"] {
   --vg-canvas-grad:
