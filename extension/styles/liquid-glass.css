@@ -583,3 +583,21 @@ html[data-theme="light"] .vg-liquid-card.vg-card-custom {
   --vg-accent: hsl(var(--vg-hue), calc(var(--vg-tint) * 1.45), 34%);
   --vg-accent-fg: #ffffff;
 }
+
+/* Keyboard focus-visible rings & Light-mode textarea contrast scrim */
+.vg-slider:focus-visible,
+.vg-select-trigger:focus-visible,
+.vg-select-opt:focus-visible,
+.vg-switch:focus-visible,
+.glass-btn:focus-visible,
+.rail-btn:focus-visible,
+.card-remove:focus-visible,
+.sp-btn:focus-visible {
+  outline: 2px solid var(--vg-accent);
+  outline-offset: 2px;
+}
+
+html[data-theme="light"] .notes-box,
+html[data-theme="light"] .sp-notes {
+  background: rgba(255, 255, 255, 0.68);
+}

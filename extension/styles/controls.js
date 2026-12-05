@@ -32,6 +32,11 @@ window.VGControls = {
       const min = Number(el.dataset.min ?? 0);
       const max = Number(el.dataset.max ?? 100);
 
+      el.setAttribute("role", "slider");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-valuemin", String(min));
+      el.setAttribute("aria-valuemax", String(max));
+
       const updateFromClientX = (clientX, commit) => {
         const rect = el.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
@@ -39,6 +44,22 @@ window.VGControls = {
         this.setSlider(el, val);
         el.dispatchEvent(new CustomEvent(commit ? "vg:change" : "vg:input", { detail: { value: val } }));
       };
+
+      el.addEventListener("keydown", (e) => {
+        const cur = Number(el.dataset.value ?? min);
+        const step = e.shiftKey ? Math.max(1, Math.round((max - min) / 10)) : 1;
+        let next = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") next = cur + step;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = cur - step;
+        else if (e.key === "Home") next = min;
+        else if (e.key === "End") next = max;
+        if (next === null) return;
+        e.preventDefault();
+        const clamped = Math.max(min, Math.min(max, next));
+        this.setSlider(el, clamped);
+        el.dispatchEvent(new CustomEvent("vg:input", { detail: { value: clamped } }));
+        el.dispatchEvent(new CustomEvent("vg:change", { detail: { value: clamped } }));
+      });
 
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -67,6 +88,7 @@ window.VGControls = {
     const clamped = Math.max(min, Math.min(max, Number(value)));
     const pct = ((clamped - min) / Math.max(1, max - min)) * 100;
     el.dataset.value = String(clamped);
+    el.setAttribute("aria-valuenow", String(clamped));
     const fill = el.querySelector(".vg-slider-fill");
     const thumb = el.querySelector(".vg-slider-thumb");
     if (fill) fill.style.width = `${pct}%`;
@@ -82,28 +104,47 @@ window.VGControls = {
       const currentLabel = opts.find((o) => o.value === current)?.label || current;
 
       wrap.innerHTML = `
-        <button type="button" class="vg-select-trigger">
+        <button type="button" class="vg-select-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false">
           <span class="vg-select-label">${currentLabel}</span>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="vg-select-menu">
-          ${opts.map((o) => `<button type="button" class="vg-select-opt ${o.value === current ? "active" : ""}" data-val="${o.value}">${o.label}</button>`).join("")}
+        <div class="vg-select-menu" role="listbox">
+          ${opts.map((o) => `<button type="button" role="option" aria-selected="${o.value === current}" class="vg-select-opt ${o.value === current ? "active" : ""}" data-val="${o.value}">${o.label}</button>`).join("")}
         </div>
       `;
 
       const trigger = wrap.querySelector(".vg-select-trigger");
+      const setOpen = (open) => {
+        wrap.classList.toggle("open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+      };
       trigger.addEventListener("click", (e) => {
         e.stopPropagation();
         document.querySelectorAll(".vg-select.open").forEach((other) => {
-          if (other !== wrap) other.classList.remove("open");
+          if (other !== wrap) {
+            other.classList.remove("open");
+            other.querySelector(".vg-select-trigger")?.setAttribute("aria-expanded", "false");
+          }
         });
-        wrap.classList.toggle("open");
+        setOpen(!wrap.classList.contains("open"));
+      });
+
+      wrap.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && wrap.classList.contains("open")) {
+          e.stopPropagation();
+          setOpen(false);
+          trigger.focus();
+        } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !wrap.classList.contains("open")) {
+          e.preventDefault();
+          setOpen(true);
+          wrap.querySelector(".vg-select-opt.active, .vg-select-opt")?.focus();
+        }
       });
 
       wrap.querySelectorAll(".vg-select-opt").forEach((optBtn) => {
         optBtn.addEventListener("click", () => {
           this.setSelect(wrap, optBtn.dataset.val);
-          wrap.classList.remove("open");
+          setOpen(false);
           wrap.dispatchEvent(new CustomEvent("vg:change", { detail: { value: optBtn.dataset.val } }));
         });
       });

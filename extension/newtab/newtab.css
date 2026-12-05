@@ -456,3 +456,55 @@ html, body {
 .card-pop .cp-actions { display: flex; gap: 6px; }
 .card-pop .cp-actions .glass-btn { flex: 1; }
 .card-pop .cp-hint { font-size: 10.5px; color: var(--vg-muted); line-height: 1.4; }
+
+/* ---------- Daily Focus Pill, Smart Math Pill, Swatches & Onboarding ---------- */
+.focus-pill {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--vg-surface); border: 1px solid var(--vg-border);
+  backdrop-filter: blur(16px); max-width: min(460px, 90vw);
+}
+.focus-check {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--vg-border-strong);
+  background: transparent; color: var(--vg-muted); cursor: pointer; font-size: 12px;
+  display: grid; place-items: center; transition: background 0.15s, color 0.15s;
+}
+.focus-pill.done .focus-check { background: var(--vg-accent); color: var(--vg-accent-fg); border-color: transparent; }
+.focus-input {
+  border: none; background: transparent; color: var(--vg-text); font: inherit;
+  font-size: 13px; outline: none; min-width: 190px; flex: 1;
+}
+.focus-pill.done .focus-input { text-decoration: line-through; opacity: 0.65; }
+
+.math-pill {
+  margin: -10px auto 6px; padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--vg-accent); cursor: pointer;
+}
+
+.palette-swatches {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 6px;
+}
+.palette-swatch {
+  height: 22px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer; transition: transform 0.15s var(--vg-ease), border-color 0.15s;
+}
+.palette-swatch:hover { transform: translateY(-1px) scale(1.06); }
+.palette-swatch.active { outline: 2px solid var(--vg-accent); outline-offset: 2px; }
+
+.onboarding-modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 60; width: min(460px, 92vw); padding: 22px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.ob-vibes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.ob-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.ob-keys > div {
+  padding: 10px 8px; border-radius: 10px; background: var(--vg-surface-subtle);
+  border: 1px solid var(--vg-border); display: flex; flex-direction: column; gap: 4px; font-size: 12px;
+}
+.ob-keys kbd {
+  font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
+  color: var(--vg-accent);
+}
+.ob-nav { justify-content: flex-end; }

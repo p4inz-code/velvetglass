@@ -18,7 +18,7 @@ CHROME_SHIM = """<script>
       wallpaperPreset: "obsidian", canvasPreset: "none", wallpaperUrl: "",
       videoUrl: "", wallpaperDim: 50, wallpaperBlur: 4,
       globalReskin: false, hideClutter: false, glassType: "frosted", texture: "grain", textureOpacity: 30, scene: "spotlight", tint: 8, excludedHosts: [],
-      siteSkins: { twitch: true, youtube: true, discord: true, kick: true },
+      siteSkins: { twitch: true, youtube: true, discord: true, kick: true, chatgpt: true, claude: true, github: true, reddit: true, spotify: true },
       perSiteCss: {}
     },
     fx: { clickFx: "ripple", cursorGlow: true, soundFx: false, soundVolume: 35 },
@@ -32,7 +32,7 @@ CHROME_SHIM = """<script>
     newtab: {
       clock24h: false, showSeconds: false, clockSize: 72, greeting: "",
       zenMode: false, searchEngine: "google", searchPlaceholder: "Search or enter URL",
-      showClock: true, showSearch: true, showDock: true, showTimer: true,
+      showClock: true, showFocus: true, onboarded: true, dailyFocus: { text: "Ship VelvetGlass v1.7.0", done: false, streak: 3, lastDate: "" }, showSearch: true, showDock: true, showTimer: true,
       showNotes: true, showGoal: true, showAmbient: true, showShield: true,
       widgetOrder: ["timer", "notes", "goal", "ambient", "shield"],
       customCards: [],
@@ -76,12 +76,12 @@ CHROME_SHIM = """<script>
           return { tabs: [{ id: 1, title: "VelvetGlass New Tab", url: "chrome://newtab", active: true }] };
         }
         if (msg?.type === "GET_HEALTH") {
-          return { ok: true, version: "1.6.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
+          return { ok: true, version: "1.7.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
         }
         return { ok: true };
       },
       onMessage: { addListener: () => {} },
-      getManifest: () => ({ version: "1.6.0" })
+      getManifest: () => ({ version: "1.7.0" })
     },
     tabs: {
       query: async () => [{ id: 1, url: "https://twitch.tv", title: "Twitch", active: true }],

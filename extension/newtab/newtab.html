@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../content/content.css" />
   <link rel="stylesheet" href="newtab.css" />
   <link rel="stylesheet" href="looks.css" />
+  <script src="prepaint.js"></script>
 </head>
 <body>
   <div id="bg-layer" class="bg-layer">
@@ -72,13 +73,19 @@
       <div class="greeting hidden" id="greeting-line"></div>
       <div class="clock" id="clock">00:00</div>
       <div class="date-line" id="date-line">Loading...</div>
+      <div class="focus-pill hidden" id="focus-pill">
+        <button type="button" class="focus-check" id="focus-check" title="Complete today's focus" aria-label="Complete today's focus">✓</button>
+        <input type="text" id="focus-input" class="focus-input" placeholder="Today's main focus..." maxlength="80" />
+        <span class="badge" id="focus-streak">0d</span>
+      </div>
     </section>
 
     <form class="vg-liquid-card search-bar vg-anim-in" id="search-form" style="animation-delay: 50ms">
       <div id="search-engine" class="vg-select engine-select" data-value="google" data-options='[{"value":"google","label":"Google"},{"value":"youtube","label":"YouTube"},{"value":"twitch","label":"Twitch"},{"value":"duckduckgo","label":"DuckDuckGo"},{"value":"github","label":"GitHub"},{"value":"perplexity","label":"Perplexity"}]'></div>
-      <input id="search-input" type="text" placeholder="Search or enter URL" autocomplete="off" autofocus />
+      <input id="search-input" type="text" placeholder="Search, =math, or !yt / !gh / !gpt" autocomplete="off" />
       <button class="search-go" type="submit">Go</button>
     </form>
+    <button type="button" class="vg-liquid-card math-pill hidden" id="search-math-pill" title="Click to copy result"></button>
 
     <!-- Editable Quick Launch Dock -->
     <section class="vg-liquid-card dock vg-anim-in" id="dock-section" style="animation-delay: 90ms">
@@ -117,7 +124,7 @@
         <div class="rail-brand">
           <img src="../icons/logo.svg" alt="VelvetGlass" class="brand-logo" />
           <div>
-            <strong>VelvetGlass v1.2.0</strong>
+            <strong id="about-version">VelvetGlass v1.7.0</strong>
             <div class="about-sub" id="about-author">Atharva Patil | P4inz · GNU GPLv3</div>
           </div>
         </div>
@@ -136,6 +143,46 @@
           <button class="glass-btn small" id="check-health-btn" type="button">Verify</button>
         </div>
         <div class="health-meta" id="health-status">Checking service worker...</div>
+      </div>
+      <div class="btn-row">
+        <button class="glass-btn small" id="replay-onboarding-btn" type="button">Replay Welcome Tour</button>
+      </div>
+    </section>
+
+    <!-- First-Run Onboarding Wizard -->
+    <section class="vg-liquid-card onboarding-modal hidden" id="onboarding-modal" role="dialog" aria-label="Welcome to VelvetGlass">
+      <div class="drawer-head">
+        <div class="rail-brand">
+          <img src="../icons/logo.svg" alt="VelvetGlass" class="brand-logo" />
+          <strong>Welcome to VelvetGlass</strong>
+        </div>
+        <button class="glass-btn small" id="ob-skip" type="button">Skip</button>
+      </div>
+      <div class="ob-step" id="ob-step-1">
+        <p class="about-desc">Pick a starting vibe. You can customize every card, texture, and hue later.</p>
+        <div class="ob-vibes">
+          <button type="button" class="glass-btn ob-vibe" data-ob-preset="obsidian">Obsidian Frosted</button>
+          <button type="button" class="glass-btn ob-vibe" data-ob-preset="cyber-neon">Neon Gamer HUD</button>
+          <button type="button" class="glass-btn ob-vibe" data-ob-preset="academia">Dark Academia</button>
+          <button type="button" class="glass-btn ob-vibe" data-ob-preset="pearl">Soft Pearl (Light)</button>
+        </div>
+      </div>
+      <div class="ob-step hidden" id="ob-step-2">
+        <p class="about-desc">Privacy &amp; daily protection (100% local, zero telemetry).</p>
+        <div class="toggle-row"><span>Stream-Safe Auto-Panic</span><button type="button" class="vg-switch" id="ob-stream-safe"></button></div>
+        <div class="toggle-row"><span>Privacy Blur (Emails, IPs, Keys)</span><button type="button" class="vg-switch" id="ob-privacy-blur"></button></div>
+      </div>
+      <div class="ob-step hidden" id="ob-step-3">
+        <p class="about-desc">Three shortcuts to remember:</p>
+        <div class="ob-keys">
+          <div><kbd>Home</kbd><span>Open Studio</span></div>
+          <div><kbd>/</kbd><span>Focus Search</span></div>
+          <div><kbd>Esc</kbd><span>Panic Veil</span></div>
+        </div>
+      </div>
+      <div class="btn-row ob-nav">
+        <button class="glass-btn small hidden" id="ob-prev" type="button">Back</button>
+        <button class="glass-btn" id="ob-next" type="button">Next</button>
       </div>
     </section>
 
@@ -232,10 +279,10 @@
         <label>Aesthetic Presets (glass + texture + scene)</label>
         <div class="preset-grid" id="preset-grid"></div>
       </div>
-      </div>
 
       <div class="control">
         <label>Color Palette (pink girly → darkest violet → neon gamer)</label>
+        <div class="palette-swatches" id="palette-swatches"></div>
         <div id="ctrl-palette" class="vg-select" data-value="custom" data-options='[]'></div>
       </div>
 
@@ -461,6 +508,7 @@
 
       <div class="toggle-row"><span>Smooth Animations</span><button type="button" class="vg-switch" id="ctrl-smooth-anim"></button></div>
       <div class="toggle-row"><span>Show Clock</span><button type="button" class="vg-switch" id="ctrl-show-clock"></button></div>
+      <div class="toggle-row"><span>Daily Focus Pill</span><button type="button" class="vg-switch" id="ctrl-show-focus"></button></div>
       <div class="toggle-row"><span>Show Search</span><button type="button" class="vg-switch" id="ctrl-show-search"></button></div>
       <div class="toggle-row"><span>24-Hour Clock</span><button type="button" class="vg-switch" id="ctrl-24h"></button></div>
       <div class="toggle-row"><span>Show Seconds</span><button type="button" class="vg-switch" id="ctrl-seconds"></button></div>
@@ -495,6 +543,19 @@
 
       <hr class="sep" />
 
+      <div class="control">
+        <label>Share &amp; Sync</label>
+        <div class="toggle-row"><span>Sync Settings Across Devices</span><button type="button" class="vg-switch" id="ctrl-sync-enabled"></button></div>
+        <div class="btn-row">
+          <button class="glass-btn small" id="share-code-btn" type="button">Copy Share Code</button>
+          <button class="glass-btn small" id="import-code-btn" type="button">Paste Code</button>
+          <button class="glass-btn small" id="flex-setup-btn" type="button">Flex Snapshot PNG</button>
+        </div>
+        <span class="updater-status" id="share-status"></span>
+      </div>
+
+      <hr class="sep" />
+
       <div class="btn-row">
         <button class="glass-btn" id="export-profile" type="button">Export .json</button>
         <button class="glass-btn" id="import-profile-btn" type="button">Import .json</button>
@@ -509,6 +570,7 @@
   <script src="../styles/media-db.js"></script>
   <script src="../styles/presets.js"></script>
   <script src="../styles/controls.js"></script>
+  <script src="share.js"></script>
   <script src="newtab.js"></script>
   <script src="cardkit.js"></script>
   <script src="../content/fx.js"></script>

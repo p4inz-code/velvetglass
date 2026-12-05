@@ -50,7 +50,12 @@ const DEFAULT_STATE = {
       twitch: true,
       youtube: true,
       discord: true,
-      kick: true
+      kick: true,
+      chatgpt: true,
+      claude: true,
+      github: true,
+      reddit: true,
+      spotify: true
     },
     perSiteCss: {}
   },
@@ -127,6 +132,9 @@ const DEFAULT_STATE = {
     cardPositions: {},
     cardStyle: {},
     showClock: true,
+    showFocus: false,
+    onboarded: false,
+    dailyFocus: { text: "", done: false, streak: 0, lastDate: "" },
     showSearch: true,
     showDock: true,
     showTimer: false,
@@ -155,7 +163,9 @@ const DEFAULT_STATE = {
       text: "- Audio & mic check\n- Stream-Safe active\n- Ready to broadcast"
     }
   },
-  profiles: {}
+  profiles: {},
+  sessions: [],
+  syncEnabled: false
 };
 
 function mergeDefaults(target, defaults) {

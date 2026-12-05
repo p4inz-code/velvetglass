@@ -195,6 +195,26 @@ function applyGlassVars(glass, nt) {
   }
   syncCanvasFx(glass?.canvasPreset || "none", glass?.hue ?? 220);
   syncHueCycle(glass);
+
+  try {
+    localStorage.setItem("vg_prepaint", JSON.stringify({
+      theme: glass?.appearance === "light" ? "light" : "dark",
+      attrs: {
+        "data-vg-glass": glass?.glassType || "frosted",
+        "data-vg-texture": glass?.texture || "grain",
+        "data-vg-scene": glass?.scene || "spotlight",
+        "data-vg-look": glass?.look || "classic",
+        "data-vg-palette": glass?.palette || "obsidian"
+      },
+      vars: {
+        "--vg-hue": glass?.hue ?? 220,
+        "--vg-hue2": glass?.hue2 ?? 270,
+        "--vg-tint": `${glass?.tint ?? 10}%`,
+        "--vg-blur": `${glass?.blur ?? 20}px`,
+        "--vg-opacity": glass?.opacity ?? 0.72
+      }
+    }));
+  } catch {}
 }
 
 // RGB hue cycle: animates the primary + secondary hue (display only, never written to storage)
@@ -582,6 +602,22 @@ function renderAll() {
   VGControls.setSwitch(document.getElementById("ctrl-soundfx"), fx.soundFx);
   VGControls.setSwitch(document.getElementById("ctrl-smooth-anim"), glass.smoothAnimations !== false);
   VGControls.setSwitch(document.getElementById("ctrl-show-clock"), nt.showClock !== false);
+  VGControls.setSwitch(document.getElementById("ctrl-show-focus"), Boolean(nt.showFocus));
+  VGControls.setSwitch(document.getElementById("ctrl-sync-enabled"), Boolean(state.syncEnabled));
+
+  const focusPill = document.getElementById("focus-pill");
+  const focusData = nt.dailyFocus || { text: "", done: false, streak: 0, lastDate: "" };
+  focusPill.classList.toggle("hidden", !nt.showFocus || Boolean(nt.zenMode));
+  focusPill.classList.toggle("done", Boolean(focusData.done));
+  const focusIn = document.getElementById("focus-input");
+  if (document.activeElement !== focusIn) focusIn.value = focusData.text || "";
+  document.getElementById("focus-streak").textContent = `${focusData.streak || 0}d`;
+
+  document.querySelectorAll(".palette-swatch").forEach((sw) => {
+    sw.classList.toggle("active", sw.dataset.pal === (glass.palette || "custom"));
+  });
+
+  if (nt.onboarded === false) document.getElementById("onboarding-modal")?.classList.remove("hidden");
   VGControls.setSwitch(document.getElementById("ctrl-show-search"), nt.showSearch !== false);
   VGControls.setSwitch(document.getElementById("ctrl-24h"), nt.clock24h);
   VGControls.setSwitch(document.getElementById("ctrl-seconds"), nt.showSeconds);
@@ -623,6 +659,19 @@ document.getElementById("ctrl-texture").dataset.options = toOptions(VGPresets.TE
 document.getElementById("ctrl-scene").dataset.options = toOptions(VGPresets.SCENES);
 
 (function buildPresetGrid() {
+  const swWrap = document.getElementById("palette-swatches");
+  if (swWrap) {
+    Object.entries(VGPresets.PALETTES).forEach(([key, p]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "palette-swatch";
+      b.dataset.pal = key;
+      b.title = p.label;
+      b.style.background = `linear-gradient(135deg, hsl(${p.hue}, ${Math.max(55, p.tint)}%, 56%), hsl(${p.hue2}, ${Math.max(55, p.tint)}%, 42%))`;
+      b.addEventListener("click", () => patchStorage("glass", { ...VGPresets.palettePatch(key), presetName: "custom" }));
+      swWrap.appendChild(b);
+    });
+  }
   const grid = document.getElementById("preset-grid");
   grid.innerHTML = "";
   Object.entries(VGPresets.PRESETS).forEach(([key, p]) => {
@@ -671,13 +720,21 @@ window.addEventListener("keydown", (e) => {
     const about = document.getElementById("about-modal");
     const sc = document.getElementById("shortcut-modal");
     const cc = document.getElementById("add-card-modal");
+    const ob = document.getElementById("onboarding-modal");
     if (drawer.classList.contains("open")) { drawer.classList.remove("open"); return; }
     if (!about.classList.contains("hidden")) { about.classList.add("hidden"); return; }
     if (!sc.classList.contains("hidden")) { sc.classList.add("hidden"); return; }
     if (!cc.classList.contains("hidden")) { cc.classList.add("hidden"); return; }
+    if (ob && !ob.classList.contains("hidden")) { ob.classList.add("hidden"); return; }
   }
 
   if (typing && e.key !== "Escape") return;
+
+  if (e.key === "/") {
+    e.preventDefault();
+    document.getElementById("search-input")?.focus();
+    return;
+  }
 
   if (e.key === kb.panicKey || e.code === kb.panicKey) {
     e.preventDefault();
@@ -698,10 +755,45 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+const BANG_URLS = {
+  "!yt": "https://www.youtube.com/results?search_query=",
+  "!gh": "https://github.com/search?q=",
+  "!r": "https://www.reddit.com/search/?q=",
+  "!gpt": "https://chatgpt.com/?q=",
+  "!npm": "https://www.npmjs.com/search?q=",
+  "!mdn": "https://developer.mozilla.org/en-US/search?q=",
+  "!tw": "https://www.twitch.tv/search?term="
+};
+
+const searchInputEl = document.getElementById("search-input");
+const mathPillEl = document.getElementById("search-math-pill");
+searchInputEl.addEventListener("input", () => {
+  const val = searchInputEl.value;
+  const res = window.VGShare?.evalMath(val);
+  if (res !== null && res !== undefined) {
+    mathPillEl.textContent = `= ${res}  (click to copy)`;
+    mathPillEl.dataset.result = String(res);
+    mathPillEl.classList.remove("hidden");
+  } else {
+    mathPillEl.classList.add("hidden");
+  }
+});
+mathPillEl.addEventListener("click", () => {
+  const r = mathPillEl.dataset.result;
+  if (!r) return;
+  navigator.clipboard?.writeText(r).catch(() => {});
+  mathPillEl.textContent = `Copied ${r}`;
+});
+
 document.getElementById("search-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const q = document.getElementById("search-input").value.trim();
+  const q = searchInputEl.value.trim();
   if (!q) return;
+  const bangMatch = q.match(/^(!\w+)\s+(.+)$/);
+  if (bangMatch && BANG_URLS[bangMatch[1].toLowerCase()]) {
+    location.href = `${BANG_URLS[bangMatch[1].toLowerCase()]}${encodeURIComponent(bangMatch[2])}`;
+    return;
+  }
   const engine = document.getElementById("search-engine").dataset.value || "google";
   await patchStorage("newtab", { searchEngine: engine });
   if (/^https?:\/\//i.test(q) || (/^[\w-]+\.[a-z]{2,}/i.test(q) && !q.includes(" "))) {
@@ -1009,7 +1101,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.6.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.7.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");
@@ -1028,12 +1120,96 @@ document.getElementById("reset-defaults").addEventListener("click", () => {
   if (vidRec?.blob) localVideoBlobUrl = URL.createObjectURL(vidRec.blob);
   if (musRec?.blob) localMusicBlobUrl = URL.createObjectURL(musRec.blob);
 
+  const manifestVer = chrome.runtime?.getManifest?.().version || "1.7.0";
+  const aboutVerEl = document.getElementById("about-version");
+  if (aboutVerEl) aboutVerEl.textContent = `VelvetGlass v${manifestVer}`;
+
   state = await chrome.storage.local.get(null);
   renderAll();
   setInterval(updateClock, 1000);
+  document.addEventListener("visibilitychange", () => {
+    const vid = document.getElementById("bg-video");
+    if (document.hidden) {
+      if (canvasRaf) { cancelAnimationFrame(canvasRaf); canvasRaf = null; }
+      if (vid && !vid.paused) vid.pause();
+    } else {
+      syncCanvasFx(state?.glass?.canvasPreset || "none", state?.glass?.hue ?? 220);
+      if (vid && vid.src && !vid.classList.contains("hidden")) vid.play().catch(() => {});
+    }
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     for (const [k, { newValue }] of Object.entries(changes)) state[k] = newValue;
     renderAll();
+  });
+
+  // Daily Focus Pill
+  document.getElementById("ctrl-show-focus").addEventListener("vg:change", (e) => patchStorage("newtab", { showFocus: e.detail.checked }));
+  document.getElementById("focus-input").addEventListener("change", (e) => {
+    const cur = state?.newtab?.dailyFocus || { text: "", done: false, streak: 0, lastDate: "" };
+    patchStorage("newtab", { dailyFocus: { ...cur, text: e.target.value.trim() } });
+  });
+  document.getElementById("focus-check").addEventListener("click", () => {
+    const cur = state?.newtab?.dailyFocus || { text: "", done: false, streak: 0, lastDate: "" };
+    const today = new Date().toISOString().slice(0, 10);
+    const nextDone = !cur.done;
+    let streak = cur.streak || 0;
+    let lastDate = cur.lastDate || "";
+    if (nextDone && lastDate !== today) { streak += 1; lastDate = today; }
+    patchStorage("newtab", { dailyFocus: { ...cur, done: nextDone, streak, lastDate } });
+  });
+
+  // Share Codes (vg1:...), Flex Snapshot PNG, and Sync
+  const setShareMsg = (m) => { const el = document.getElementById("share-status"); if (el) el.textContent = m; };
+  document.getElementById("share-code-btn").addEventListener("click", async () => {
+    const code = VGShare.encode(state?.glass, state?.newtab?.cardStyle);
+    await navigator.clipboard?.writeText(code).catch(() => {});
+    setShareMsg("Copied vg1 share code to clipboard!");
+  });
+  document.getElementById("import-code-btn").addEventListener("click", async () => {
+    const raw = prompt("Paste a VelvetGlass share code (vg1:...):");
+    if (!raw) return;
+    try {
+      const res = VGShare.decode(raw);
+      if (!res) { setShareMsg("Invalid vg1 share code."); return; }
+      await patchStorage("glass", res.glass);
+      if (Object.keys(res.cardStyle).length) await patchStorage("newtab", { cardStyle: res.cardStyle });
+      setShareMsg("Theme imported!");
+    } catch { setShareMsg("Could not decode share code."); }
+  });
+  document.getElementById("flex-setup-btn").addEventListener("click", () => {
+    VGShare.exportSnapshot(state);
+    setShareMsg("Downloaded velvetglass-setup.png!");
+  });
+  document.getElementById("ctrl-sync-enabled").addEventListener("vg:change", async (e) => {
+    await chrome.storage.local.set({ syncEnabled: e.detail.checked });
+    if (e.detail.checked && chrome.storage?.sync) {
+      chrome.storage.sync.set({ vg_sync: { glass: state.glass, keybinds: state.keybinds } }).catch(() => {});
+      setShareMsg("Synced theme & keybinds to your browser profile.");
+    }
+  });
+
+  // Onboarding Wizard
+  let obStep = 1;
+  const obModal = document.getElementById("onboarding-modal");
+  const showObStep = (n) => {
+    obStep = n;
+    [1, 2, 3].forEach((i) => document.getElementById(`ob-step-${i}`).classList.toggle("hidden", i !== n));
+    document.getElementById("ob-prev").classList.toggle("hidden", n === 1);
+    document.getElementById("ob-next").textContent = n === 3 ? "Start Using VelvetGlass" : "Next";
+  };
+  const finishOb = () => { obModal.classList.add("hidden"); patchStorage("newtab", { onboarded: true }); };
+  document.getElementById("ob-skip").addEventListener("click", finishOb);
+  document.getElementById("ob-prev").addEventListener("click", () => showObStep(Math.max(1, obStep - 1)));
+  document.getElementById("ob-next").addEventListener("click", () => (obStep < 3 ? showObStep(obStep + 1) : finishOb()));
+  document.querySelectorAll("[data-ob-preset]").forEach((b) => {
+    b.addEventListener("click", () => patchStorage("glass", VGPresets.presetPatch(b.dataset.obPreset)));
+  });
+  document.getElementById("ob-stream-safe").addEventListener("vg:change", (e) => patchStorage("privacy", { streamSafeMode: e.detail.checked }));
+  document.getElementById("ob-privacy-blur").addEventListener("vg:change", (e) => patchStorage("modules", { privacyBlur: e.detail.checked }));
+  document.getElementById("replay-onboarding-btn").addEventListener("click", () => {
+    document.getElementById("about-modal").classList.add("hidden");
+    showObStep(1);
+    obModal.classList.remove("hidden");
   });
 })();

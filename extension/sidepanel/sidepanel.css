@@ -84,3 +84,9 @@ body {
 }
 
 .sp-tab-close { background: none; border: none; color: var(--vg-muted); cursor: pointer; font-size: 13px; }
+.sp-input {
+  flex: 1; min-width: 0; border-radius: 9px; border: 1px solid var(--vg-border);
+  background: var(--vg-surface-subtle); color: var(--vg-text); padding: 6px 9px; font: inherit; font-size: 12px; outline: none;
+}
+.sp-btn-fit { flex: 0 0 auto; padding: 6px 12px; }
+.sp-footer { text-align: center; font-size: 11px; color: var(--vg-muted); padding-top: 4px; }

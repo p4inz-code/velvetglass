@@ -33,6 +33,29 @@ async function renderTabs() {
   });
 }
 
+function renderSessions(sessions) {
+  const list = document.getElementById("sp-sessions-list");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!Array.isArray(sessions) || !sessions.length) {
+    list.innerHTML = `<div style="font-size:11.5px;color:var(--vg-muted);">No saved tab sessions yet.</div>`;
+    return;
+  }
+  sessions.forEach((sess, idx) => {
+    const row = document.createElement("div");
+    row.className = "sp-tab-row";
+    row.innerHTML = `<button class="sp-tab-btn" type="button" title="Restore ${sess.urls.length} tabs">${sess.name} (${sess.urls.length})</button><button class="sp-tab-close" type="button" title="Delete session">×</button>`;
+    row.querySelector(".sp-tab-btn").addEventListener("click", () => {
+      sess.urls.forEach((u) => chrome.tabs?.create?.({ url: u, active: false }));
+    });
+    row.querySelector(".sp-tab-close").addEventListener("click", async () => {
+      const next = sessions.filter((_, i) => i !== idx);
+      await chrome.storage.local.set({ sessions: next });
+    });
+    list.appendChild(row);
+  });
+}
+
 function render(state) {
   applyTokens(state.glass);
   const panicBtn = document.getElementById("sp-panic");
@@ -56,6 +79,7 @@ function render(state) {
   VGControls.setSwitch(document.getElementById("sp-safe"), state.privacy?.streamSafeMode);
   VGControls.setSwitch(document.getElementById("sp-blur"), state.modules?.privacyBlur);
   VGControls.setSwitch(document.getElementById("sp-reskin"), state.glass?.globalReskin);
+  renderSessions(state.sessions);
 }
 
 VGControls.initAll(document);
@@ -93,6 +117,17 @@ document.getElementById("sp-blur").addEventListener("vg:change", async (e) => {
 document.getElementById("sp-reskin").addEventListener("vg:change", async (e) => {
   const { glass } = await chrome.storage.local.get("glass");
   await chrome.storage.local.set({ glass: { ...glass, globalReskin: e.detail.checked } });
+});
+
+document.getElementById("sp-save-session").addEventListener("click", async () => {
+  const nameIn = document.getElementById("sp-session-name");
+  const res = await chrome.runtime.sendMessage({ type: "GET_TABS" }).catch(() => ({ tabs: [] }));
+  const urls = (res?.tabs || []).map((t) => t.url).filter((u) => /^https?:\/\//i.test(u));
+  if (!urls.length) return;
+  const name = (nameIn.value || "").trim() || `Session ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  const { sessions } = await chrome.storage.local.get("sessions");
+  await chrome.storage.local.set({ sessions: [{ name, urls, savedAt: Date.now() }, ...(sessions || [])].slice(0, 12) });
+  nameIn.value = "";
 });
 
 (async () => {

@@ -1,8 +1,8 @@
 (() => {
   // Platforms that ship their own dark mode and dense SPA UIs: never force-reskin the page body there
   // (they get their own opt-in skin instead).
-  const PLATFORM_HOSTS = ["youtube.com", "twitch.tv", "discord.com", "kick.com"];
-  const SKIN_CLASSES = ["vg-skin-twitch", "vg-skin-youtube", "vg-skin-discord", "vg-skin-kick"];
+  const PLATFORM_HOSTS = ["youtube.com", "twitch.tv", "discord.com", "kick.com", "chatgpt.com", "claude.ai", "github.com", "reddit.com", "open.spotify.com"];
+  const SKIN_CLASSES = ["vg-skin-twitch", "vg-skin-youtube", "vg-skin-discord", "vg-skin-kick", "vg-skin-chatgpt", "vg-skin-claude", "vg-skin-github", "vg-skin-reddit", "vg-skin-spotify"];
 
   function sync(state) {
     const root = document.documentElement;
@@ -34,6 +34,11 @@
       else if (host.includes("youtube.com") && skins.youtube) root.classList.add("vg-skin-youtube");
       else if (host.includes("discord.com") && skins.discord) root.classList.add("vg-skin-discord");
       else if (host.includes("kick.com") && skins.kick) root.classList.add("vg-skin-kick");
+      else if (host.includes("chatgpt.com") && skins.chatgpt) root.classList.add("vg-skin-chatgpt");
+      else if (host.includes("claude.ai") && skins.claude) root.classList.add("vg-skin-claude");
+      else if (host.includes("github.com") && skins.github) root.classList.add("vg-skin-github");
+      else if (host.includes("reddit.com") && skins.reddit) root.classList.add("vg-skin-reddit");
+      else if (host.includes("open.spotify.com") && skins.spotify) root.classList.add("vg-skin-spotify");
     }
 
     // Per-site + global custom CSS

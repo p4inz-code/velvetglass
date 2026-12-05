@@ -39,12 +39,21 @@
     </section>
 
     <section class="vg-liquid-card sp-card">
+      <div class="sp-card-title">Tab Sessions</div>
+      <div class="sp-row">
+        <input id="sp-session-name" class="sp-input" type="text" placeholder="Session name (e.g. Work)" maxlength="32" />
+        <button class="sp-btn sp-btn-fit" id="sp-save-session" type="button">Save</button>
+      </div>
+      <div id="sp-sessions-list" class="sp-tabs-list"></div>
+    </section>
+
+    <section class="vg-liquid-card sp-card">
       <div class="sp-card-title">Open Tabs</div>
       <div id="sp-tabs-list" class="sp-tabs-list"></div>
     </section>
   </main>
 
-  <footer style="text-align:center;font-size:11px;color:var(--vg-muted);padding-top:4px;">P4inz Interactive Labs · GNU GPLv3</footer>
+  <footer class="sp-footer">P4inz Interactive Labs · GNU GPLv3</footer>
 
   <script src="../styles/presets.js"></script>
   <script src="../styles/controls.js"></script>

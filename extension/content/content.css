@@ -546,3 +546,31 @@ html.vg-yt-cinema-dim:has(ytd-watch-flexy:not([hidden])) #masthead-container:hov
 html.vg-yt-cinema-dim:has(ytd-watch-flexy:not([hidden])) #masthead-container:focus-within {
   opacity: 1;
 }
+
+/* Expanded Site Skins: ChatGPT, Claude, GitHub, Reddit, Spotify */
+html.vg-skin-chatgpt nav,
+html.vg-skin-chatgpt [data-testid="composer-background"] {
+  background: var(--vg-surface) !important;
+  border-color: var(--vg-border) !important;
+}
+html.vg-skin-claude nav,
+html.vg-skin-claude fieldset {
+  background: var(--vg-surface) !important;
+  border-color: var(--vg-border) !important;
+}
+html.vg-skin-github .AppHeader,
+html.vg-skin-github .BorderGrid-cell,
+html.vg-skin-github .Box {
+  background: var(--vg-surface) !important;
+  border-color: var(--vg-border) !important;
+}
+html.vg-skin-reddit shreddit-app header,
+html.vg-skin-reddit #left-sidebar-container {
+  background: var(--vg-surface) !important;
+  border-color: var(--vg-border) !important;
+}
+html.vg-skin-spotify [data-testid="left-sidebar"],
+html.vg-skin-spotify [data-testid="now-playing-bar"] {
+  background: var(--vg-surface) !important;
+  border-color: var(--vg-border) !important;
+}
