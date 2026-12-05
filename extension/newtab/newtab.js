@@ -449,6 +449,7 @@ function renderAll() {
       c.style.top = "";
     }
   });
+  window.VGCardKit?.apply();
   renderDock(nt.shortcuts);
 
   const railStream = document.getElementById("rail-stream-btn");
@@ -869,6 +870,7 @@ document.getElementById("ctrl-palette").addEventListener("vg:change", (e) => { c
 document.getElementById("ctrl-look").addEventListener("vg:change", (e) => patchStorage("glass", { look: e.detail.value, presetName: "custom" }));
 const setWidgets = (on) => patchStorage("newtab", { showTimer: on, showNotes: on, showGoal: on, showAmbient: on, showShield: on });
 document.getElementById("btn-layout-minimal").addEventListener("click", () => setWidgets(false));
+document.getElementById("btn-reset-cards").addEventListener("click", () => VGCardKit.resetAll());
 document.getElementById("btn-layout-full").addEventListener("click", () => setWidgets(true));
 document.getElementById("ctrl-glass-type").addEventListener("vg:change", (e) => patchStorage("glass", VGPresets.glassPatch(e.detail.value)));
 document.getElementById("ctrl-texture").addEventListener("vg:change", (e) => patchStorage("glass", { texture: e.detail.value, presetName: "custom" }));
@@ -1007,7 +1009,7 @@ function hslToRgb(h, s, l) {
 document.getElementById("export-chrome-theme").addEventListener("click", () => {
   const hue = state?.glass?.hue ?? 220;
   const themeJson = {
-    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.5.0",
+    manifest_version: 3, name: `VelvetGlass Theme (${hue}deg)`, version: "1.6.0",
     theme: { colors: { frame: hslToRgb(hue, 20, 6), frame_inactive: hslToRgb(hue, 18, 4), toolbar: hslToRgb(hue, 20, 10), tab_text: [243, 244, 246], tab_background_text: [156, 163, 175], bookmark_text: [229, 231, 235], omnibox_background: hslToRgb(hue, 22, 8), omnibox_text: [243, 244, 246], ntp_background: hslToRgb(hue, 20, 6), ntp_text: [243, 244, 246], button_background: hslToRgb(hue, 22, 20) } }
   };
   const a = document.createElement("a");

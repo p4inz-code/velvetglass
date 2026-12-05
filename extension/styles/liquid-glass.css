@@ -318,39 +318,46 @@ html[data-anim="none"] .vg-anim-in { animation: none !important; }
   z-index: -1;
 }
 
-html[data-vg-texture="none"] { --vg-tex-img: none; }
+html[data-vg-texture="none"],
+.vg-liquid-card[data-card-tex="none"] { --vg-tex-img: none; }
 
-html[data-vg-texture="grain"] {
+html[data-vg-texture="grain"],
+.vg-liquid-card[data-card-tex="grain"] {
   --vg-tex-blend: overlay; --vg-tex-size: 160px 160px;
   --vg-tex-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="suede"] {
+html[data-vg-texture="suede"],
+.vg-liquid-card[data-card-tex="suede"] {
   --vg-tex-blend: soft-light; --vg-tex-size: auto, 120px 120px;
   --vg-tex-img:
     linear-gradient(120deg, rgba(255,255,255,.18), transparent 45%, rgba(0,0,0,.2)),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1.4 0 0 0 -.2  1.4 0 0 0 -.2  1.4 0 0 0 -.2  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="frost"] {
+html[data-vg-texture="frost"],
+.vg-liquid-card[data-card-tex="frost"] {
   --vg-tex-blend: overlay; --vg-tex-size: auto, 200px 200px;
   --vg-tex-img:
     radial-gradient(130% 70% at 18% 0%, rgba(255,255,255,.34), transparent 62%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='turbulence' baseFrequency='.045 .06' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='1 1 1 0 -.4  1 1 1 0 -.4  1 1 1 0 -.4  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="paper"] {
+html[data-vg-texture="paper"],
+.vg-liquid-card[data-card-tex="paper"] {
   --vg-tex-blend: multiply; --vg-tex-size: 240px 240px;
   --vg-tex-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .62  0 0 0 0 .56  0 0 0 0 .48  .9 0 0 0 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 html[data-theme="dark"][data-vg-texture="paper"] { --vg-tex-blend: soft-light; }
 
-html[data-vg-texture="brushed"] {
+html[data-vg-texture="brushed"],
+.vg-liquid-card[data-card-tex="brushed"] {
   --vg-tex-blend: overlay; --vg-tex-size: 320px 320px;
   --vg-tex-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.004 .95' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='1.6 0 0 0 -.3  1.6 0 0 0 -.3  1.6 0 0 0 -.3  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="cloth"] {
+html[data-vg-texture="cloth"],
+.vg-liquid-card[data-card-tex="cloth"] {
   --vg-tex-blend: soft-light; --vg-tex-size: 4px 4px, 4px 4px, 90px 90px;
   --vg-tex-img:
     repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 1px, transparent 1px 4px),
@@ -358,7 +365,8 @@ html[data-vg-texture="cloth"] {
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="carbon"] {
+html[data-vg-texture="carbon"],
+.vg-liquid-card[data-card-tex="carbon"] {
   --vg-tex-blend: normal; --vg-tex-size: 16px 16px;
   --vg-tex-img:
     radial-gradient(rgba(0,0,0,.85) 15%, transparent 16%),
@@ -366,9 +374,11 @@ html[data-vg-texture="carbon"] {
     radial-gradient(rgba(255,255,255,.16) 15%, transparent 20%),
     radial-gradient(rgba(255,255,255,.16) 15%, transparent 20%);
 }
-html[data-vg-texture="carbon"] .vg-liquid-card::before { background-position: 0 0, 8px 8px, 0 1px, 8px 9px; }
+html[data-vg-texture="carbon"] .vg-liquid-card::before,
+.vg-liquid-card[data-card-tex="carbon"]::before { background-position: 0 0, 8px 8px, 0 1px, 8px 9px; }
 
-html[data-vg-texture="rain"] {
+html[data-vg-texture="rain"],
+.vg-liquid-card[data-card-tex="rain"] {
   --vg-tex-blend: normal; --vg-tex-size: 240px 280px;
   --vg-tex-img:
     radial-gradient(ellipse 2.5px 4px at 18% 16%, rgba(255,255,255,.7), rgba(255,255,255,.14) 70%, transparent 100%),
@@ -382,7 +392,8 @@ html[data-vg-texture="rain"] {
     linear-gradient(95deg, transparent 0 80%, rgba(255,255,255,.07) 80.5%, transparent 82% 100%);
 }
 
-html[data-vg-texture="dew"] {
+html[data-vg-texture="dew"],
+.vg-liquid-card[data-card-tex="dew"] {
   --vg-tex-blend: normal; --vg-tex-size: 70px 70px;
   --vg-tex-img:
     radial-gradient(circle at 22% 28%, rgba(255,255,255,.75) 0 1px, rgba(255,255,255,.22) 2px, transparent 4.5px),
@@ -392,21 +403,24 @@ html[data-vg-texture="dew"] {
     radial-gradient(circle at 12% 84%, rgba(255,255,255,.6) 0 .9px, rgba(255,255,255,.18) 2px, transparent 4px);
 }
 
-html[data-vg-texture="crystal"] {
+html[data-vg-texture="crystal"],
+.vg-liquid-card[data-card-tex="crystal"] {
   --vg-tex-blend: soft-light; --vg-tex-size: 190px 190px;
   --vg-tex-img:
     linear-gradient(115deg, rgba(255,255,255,.7) 0 18%, transparent 18% 46%, rgba(255,255,255,.35) 46% 64%, transparent 64%),
     linear-gradient(62deg, rgba(0,0,0,.35) 0 22%, transparent 22% 58%, rgba(255,255,255,.4) 58% 75%, transparent 75%);
 }
 
-html[data-vg-texture="silk"] {
+html[data-vg-texture="silk"],
+.vg-liquid-card[data-card-tex="silk"] {
   --vg-tex-blend: soft-light; --vg-tex-size: 100% 100%, 160px 160px;
   --vg-tex-img:
     linear-gradient(105deg, transparent 12%, rgba(255,255,255,.75) 30%, transparent 46%, rgba(255,255,255,.4) 64%, transparent 82%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='.6 0 0 0 .2  .6 0 0 0 .2  .6 0 0 0 .2  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html[data-vg-texture="mesh"] {
+html[data-vg-texture="mesh"],
+.vg-liquid-card[data-card-tex="mesh"] {
   --vg-tex-blend: normal; --vg-tex-size: 16px 16px, 16px 16px;
   --vg-tex-img:
     linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px),
@@ -418,7 +432,7 @@ html[data-theme="light"][data-vg-texture="mesh"] {
 
 /* Rain drifts very slowly down the glass (disabled for reduced-motion users) */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-vg-texture="rain"] .vg-liquid-card::before { animation: vgRainDrift 26s linear infinite; }
+  html[data-vg-texture="rain"] .vg-liquid-card::before, .vg-liquid-card[data-card-tex="rain"]::before { animation: vgRainDrift 26s linear infinite; }
 }
 @keyframes vgRainDrift { from { background-position: 0 0; } to { background-position: 0 280px; } }
 
@@ -550,3 +564,22 @@ html[data-vg-scene]:not([data-vg-scene="flat"]) .bg-layer:not(.has-wallpaper):no
 
 /* Light surfaces need a gentler texture so facets/streaks never read as dirt */
 html[data-theme="light"] .vg-liquid-card::before { opacity: calc(var(--vg-tex-op) * 0.6); }
+
+
+/* ============================================================
+   PER-CARD CUSTOMISATION — .vg-card-custom re-derives colours from the
+   card's own --vg-hue / --vg-opacity / --vg-tint / --vg-glow overrides.
+   ============================================================ */
+.vg-liquid-card.vg-card-custom {
+  --vg-surface: hsla(var(--vg-hue), var(--vg-tint), 11%, var(--vg-opacity));
+  --vg-surface-elevated: hsla(var(--vg-hue), var(--vg-tint), 14%, 0.94);
+  --vg-accent: hsl(var(--vg-hue), calc(var(--vg-tint) * 1.4), 84%);
+  --vg-accent-fg: hsl(var(--vg-hue), var(--vg-tint), 8%);
+  --vg-glowshadow: 0 0 calc(var(--vg-glow) * 38px) hsla(var(--vg-hue), 100%, 62%, calc(var(--vg-glow) * 0.55));
+}
+html[data-theme="light"] .vg-liquid-card.vg-card-custom {
+  --vg-surface: hsla(var(--vg-hue), calc(var(--vg-tint) * 0.65), 98%, var(--vg-opacity));
+  --vg-surface-elevated: hsla(var(--vg-hue), calc(var(--vg-tint) * 0.5), 99%, 0.96);
+  --vg-accent: hsl(var(--vg-hue), calc(var(--vg-tint) * 1.45), 34%);
+  --vg-accent-fg: #ffffff;
+}

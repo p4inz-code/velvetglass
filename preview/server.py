@@ -76,12 +76,12 @@ CHROME_SHIM = """<script>
           return { tabs: [{ id: 1, title: "VelvetGlass New Tab", url: "chrome://newtab", active: true }] };
         }
         if (msg?.type === "GET_HEALTH") {
-          return { ok: true, version: "1.5.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
+          return { ok: true, version: "1.6.0", storageKeys: 8, alarmActive: true, updaterStatus: "Disabled (Preview)", checkedAt: new Date().toLocaleTimeString() };
         }
         return { ok: true };
       },
       onMessage: { addListener: () => {} },
-      getManifest: () => ({ version: "1.5.0" })
+      getManifest: () => ({ version: "1.6.0" })
     },
     tabs: {
       query: async () => [{ id: 1, url: "https://twitch.tv", title: "Twitch", active: true }],

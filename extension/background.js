@@ -125,6 +125,7 @@ const DEFAULT_STATE = {
     cardDensity: "standard",
     layoutMode: "grid",
     cardPositions: {},
+    cardStyle: {},
     showClock: true,
     showSearch: true,
     showDock: true,

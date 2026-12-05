@@ -155,6 +155,10 @@ def check_youtube_safety():
     assert not re.search(r"vg-yt-cinema-dim[^{]*\{[^}]*opacity:\s*0\.2", css), "cinema dim must stay readable"
     assert "backdrop-filter" not in "".join(re.findall(r"#masthead-container[^{]*\{[^}]*\}", css)), "never backdrop-filter the YouTube masthead"
 
+    html = read("newtab/newtab.html")
+    assert "cardkit.js" in html and "VGCardKit" in read("newtab/newtab.js"), "card kit must be loaded and applied on render"
+    assert "cardStyle" in bg, "cardStyle default missing"
+
     # every YouTube popup toggle must map to a default, a class and a CSS rule
     popup = read("popup/popup.html")
     keys = re.findall(r'data-yt="(\w+)"', popup)
