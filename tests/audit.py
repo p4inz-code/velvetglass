@@ -171,23 +171,47 @@ def check_youtube_safety():
     print(f"[PASS] YouTube-safety guards verified ({len(keys)} YouTube toggles wired, all default OFF).")
 
 
+def _firefox_manifest(raw_manifest_bytes):
+    m = json.loads(raw_manifest_bytes.decode("utf-8"))
+    m["permissions"] = [p for p in m.get("permissions", []) if p != "sidePanel"]
+    sp = m.pop("side_panel", None)
+    if sp and "default_path" in sp:
+        m["sidebar_action"] = {
+            "default_panel": sp["default_path"],
+            "default_title": m.get("name", "VelvetGlass"),
+            "default_icon": m.get("icons", {}),
+        }
+    m["browser_specific_settings"] = {
+        "gecko": {
+            "id": "velvetglass@atharvapatil.tech",
+            "strict_min_version": "121.0",
+        }
+    }
+    return json.dumps(m, indent=2).encode("utf-8")
+
+
 def package_zips():
     with open(os.path.join(EXT_DIR, "manifest.json"), "r", encoding="utf-8") as f:
         ver = json.load(f)["version"]
     dist = os.path.join(ROOT, "dist")
     os.makedirs(dist, exist_ok=True)
     targets = [
-        (f"velvetglass-v{ver}-chromium.zip", EXT_DIR),
-        (f"velvetglass-v{ver}-firefox-mv3.zip", EXT_DIR),
-        (f"velvetglass-v{ver}-chrome-theme.zip", THEME_DIR),
+        (f"velvetglass-v{ver}-chromium.zip", EXT_DIR, False),
+        (f"velvetglass-v{ver}-firefox-mv3.zip", EXT_DIR, True),
+        (f"velvetglass-v{ver}-chrome-theme.zip", THEME_DIR, False),
     ]
-    for name, src in targets:
+    for name, src, is_firefox in targets:
         out = os.path.join(dist, name)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
             for r, _, fns in os.walk(src):
                 for fn in fns:
                     full = os.path.join(r, fn)
-                    zf.write(full, os.path.relpath(full, src))
+                    rel = os.path.relpath(full, src)
+                    if is_firefox and rel == "manifest.json":
+                        with open(full, "rb") as mf:
+                            zf.writestr(rel, _firefox_manifest(mf.read()))
+                    else:
+                        zf.write(full, rel)
         print(f"[PACK] Built {out}")
 
 

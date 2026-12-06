@@ -39,21 +39,19 @@
 ---
 
 ## Core Capabilities
-- **15 Aesthetic Presets, each with its own glass + texture + scene**: *Neutral Obsidian*, *Slate Mist*, *Ocean Dew*, *Violet Dream*, *Emerald Moss*, *Amber Linen*, *Rose Quartz*, *Mono Carbon*, *Rainy Window*, *Dark Academia*, *Vapor Y2K*, *Brushed Steel*, *Neon Cyber*, *Sakura Milk* and *Aurora Veil* — all work in Dark and Light.
-- **Glass Selector**: 7 glass types (*Clear*, *Frosted*, *Smoked*, *Liquid*, *Acrylic*, *Prism / Iridescent*, *Milk*) and 12 pure-CSS surface textures (*Film Grain*, *Frost Crystals*, *Rain on Glass*, *Morning Dew*, *Woven Cloth*, *Soft Suede*, *Carbon Fiber*, *Brushed Metal*, *Paper Fibre*, *Crystal Facets*, *Silk Sheen*, *Fine Mesh Grid*) with an intensity slider, plus 8 gradient backdrop scenes (*Aurora*, *Dusk*, *Mesh Blobs*, *Spotlight*, *Horizon*, *Bloom*, *Noir*…).
-- **Zero Native Controls**: Custom pointer-drag sliders (4 styles: *Minimal*, *Pill*, *Segmented*, *Glow*), custom popover dropdowns, custom pill switches, and custom scrollbars (*Minimal*, *Pill*, *Edge*, *Hidden*).
-- **Zero-Clutter Hover Sidebar**: Topbar-free canvas with a left-edge hover-reveal rail for *Studio*, *Dark/Light*, *Add Card*, *Zen Mode*, *Stream-Safe*, *Panic Veil*, and *About &amp; Health*.
-- **Full Card &amp; Layout Freedom**: Remove any built-in or custom card, add unlimited **Notes**, **Counter/Goal**, and **Quick Link** cards, switch between **Grid** (drag-to-reorder) and **Freeform** (move anywhere) layouts, or save 3 **Workspace Profile Slots** (*Focus*, *Stream*, *Chill*).
-- **Typography &amp; Motion Studio**: 5 font families (*System Sans*, *Inter*, *Space Grotesk*, *JetBrains Mono*, *Editorial Serif*), font weight, letter spacing, card entrance animations (*Fade*, *Spring*, *Slide*, *None*), and 60fps canvas FX (*Starfield*, *Glass Rain*, *Grid Pulse*, *Aurora Wave*).
-- **Live Video, Custom Cursor &amp; PiP**:
-  - Loop `.mp4`/`.webm` video wallpapers with playback speed (`0.5x`, `1.0x`, `1.25x`), dim, and blur controls.
-  - **Custom Cursor Engine** (*Precision Dot*, *Minimal Ring*, *Crosshair*, *Custom Image URL*) with per-page scope (`All Websites`, `Custom Pages Only`, `New Tab Only`) and Click FX.
-  - **Picture-in-Picture (PiP)** toggle via Command Palette (`Alt+Space` / `Alt+Shift+K`) for any playing video.
-- **YouTube &amp; Platform Customization** *(every toggle is opt-in and never disables the site)*: Granular YouTube toggles (*Hide Shorts*, *Hide Home Feed*, *Hide Comments*, *Hide Related Sidebar*, *Minimal Glass Header*), platform skins for **Twitch**, **YouTube**, **Discord Web**, and **Kick**, plus per-site Custom CSS.
-- **Live Privacy &amp; Link Shield**:
-  - Instant **Panic Veil** (`Escape` on New Tab / `Alt+Shift+P` globally) + **Stream-Safe Auto-Panic** (`Insert` on New Tab).
-  - Auto-blur for emails, IPv4 addresses, API keys/JWTs, Discord Web DMs, and custom user keywords.
-  - Phishing &amp; lookalike domain scanner for chat and web links.
+- **23 Aesthetic Presets & Theme Builder**: 15 color palettes, 9 structural Looks (*Classic*, *Pearl Pill*, *Soft Widgets*, *Dark Academia*, *Rainy Window*, *Y2K Chrome*, *Terminal*, *Gamer HUD*, *Scrapbook*), 7 glass types (*Clear*, *Frosted*, *Smoked*, *Liquid*, *Acrylic*, *Prism*, *Milk*), 12 pure-CSS surface textures, and 10 backdrop scenes — all supporting Dark & Light modes.
+- **CardKit Per-Card Studio (v1.6+)**: Resize any card via `S`/`M`/`L`/`Wide`/`Tall` presets or the bottom-right drag handle (`◢`), and customize per-card Hue, Glass Opacity, Blur, Corner Radius, Neon Glow, and Texture override from each card's `⚙` popover.
+- **Zero Native Controls & Zero-FOUC Paint**: Custom pointer-drag & keyboard-accessible sliders (`role="slider"`), popover dropdowns (`role="combobox"`), pill switches, and synchronous `prepaint.js` caching for instant first-frame rendering.
+- **Zero-Clutter Hover Sidebar & Onboarding**: Topbar-free canvas with a left-edge hover-reveal rail (*Studio*, *Dark/Light*, *Add Card*, *Zen Mode*, *Stream-Safe*, *Panic Veil*, *About*) plus a 3-step Welcome Wizard for new installs.
+- **1-Click Sharing & Snapshot Export (v1.7+)**: Copy/paste `vg1:` setup share codes, export/import `.json` profiles, sync lightweight settings via `chrome.storage.sync`, or download a 1280×720 **Flex My Setup** showcase PNG (never exposing private notes or emails).
+- **Daily-Driver Productivity (v1.7+)**:
+  - **Smart Omnibox**: CSP-safe arithmetic evaluator (`=18*42` click-to-copy), `!yt` / `!gh` / `!r` / `!gpt` / `!npm` / `!mdn` / `!tw` bang shortcuts, and `/` quick-focus keybind.
+  - **Tab Session Saver**: Save and restore named open-tab workspaces in 1 click from the Side Panel.
+  - **Daily Focus Pill**: Toggleable 1-line focus goal with daily streak counter.
+- **Typography, Motion & Media Studio**: 9 font families, font weight, letter spacing, card entrance animations, 60fps canvas FX (*Starfield*, *Glass Rain*, *Grid Pulse*, *Aurora Wave*, *Starry Night*) with automatic `visibilitychange` idle pause, plus IndexedDB-backed local PC `.mp4`/`.webm` video wallpapers & music playback.
+- **Live Video, Custom Cursor & PiP**: Custom cursor engine with per-page scope, Click FX, and Picture-in-Picture (PiP) via Command Palette (`Alt+Shift+K`).
+- **9 Opt-In Platform Skins & YouTube Modules** *(every toggle is opt-in and never disables the site)*: Platform skins for **Twitch**, **YouTube**, **Discord Web**, **Kick**, **ChatGPT**, **Claude**, **GitHub**, **Reddit**, and **Spotify Web**, plus 7 YouTube modules (*Hide Shorts*, *Hide Home Feed*, *Hide Comments*, *Hide Related Sidebar*, *Minimal Glass Header*, *Hide Endscreens*, *Cinema Dim Mode*) and per-site Custom CSS.
+- **Live Privacy & Link Shield**: Instant **Panic Veil** (`Escape` / `Alt+Shift+P`), **Stream-Safe Auto-Panic** (`Insert`), auto-blur for emails/IPs/tokens/Discord DMs/custom keywords, and phishing domain warnings.
 - **Opt-In Backend Auto-Updater**: Disabled by default. When enabled in **Studio**, `background.js` checks `api.github.com/repos/p4inz-code/velvetglass/releases/latest` using explicit `optional_host_permissions`.
 
 ## Looks (new in 1.4)
@@ -74,6 +72,7 @@ VelvetGlass never rewrites the DOM of sites it enhances: Privacy Blur uses the C
 | :--- | :--- | :--- |
 | **Global (Any Tab)** | Toggle Panic Veil | `Alt+Shift+P` |
 | **Global (Any Tab)** | Command Palette, Tab Switcher &amp; PiP | `Alt+Space` or `Alt+Shift+K` |
+| **New Tab** | Focus Search | `/` |
 | **New Tab** | Open / Close Studio | `Home` *(configurable: `F2`, `` ` ``, `F4`)* |
 | **New Tab** | Toggle Panic Veil / Close Modal | `Escape` *(configurable: `F9`, `Pause`)* |
 | **New Tab** | Toggle Stream-Safe Auto-Panic | `Insert` *(configurable: `F8`, `F10`)* |
