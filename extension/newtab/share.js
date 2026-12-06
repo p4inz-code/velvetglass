@@ -162,10 +162,12 @@ window.VGShare = (() => {
     ctx.font = "700 16px system-ui, -apple-system, sans-serif";
     ctx.fillText("VelvetGlass v1.7.0 · github.com/p4inz-code/velvetglass", 640, 562);
 
+    const fname = `velvetglass-${g.presetName || "setup"}.png`;
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
-    a.download = `velvetglass-${g.presetName || "setup"}.png`;
+    a.download = fname;
     a.click();
+    return fname;
   }
 
   // Pure recursive-descent math parser (no eval / Function — 100% MV3 CSP-safe)

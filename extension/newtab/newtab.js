@@ -1178,8 +1178,8 @@ document.getElementById("reset-defaults").addEventListener("click", () => {
     } catch { setShareMsg("Could not decode share code."); }
   });
   document.getElementById("flex-setup-btn").addEventListener("click", () => {
-    VGShare.exportSnapshot(state);
-    setShareMsg("Downloaded velvetglass-setup.png!");
+    const fname = VGShare.exportSnapshot(state) || "velvetglass-setup.png";
+    setShareMsg(`Downloaded ${fname}!`);
   });
   document.getElementById("ctrl-sync-enabled").addEventListener("vg:change", async (e) => {
     await chrome.storage.local.set({ syncEnabled: e.detail.checked });
